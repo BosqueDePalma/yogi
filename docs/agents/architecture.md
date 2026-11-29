@@ -17,7 +17,7 @@ src/
     ├── language/         English and Spanish: the catalogue, the choice, the EN · ES switch
     ├── install_guide/    the guide to add Yogi Timer to the Home Screen
     ├── settings/         the Settings sheet: its rows' layout, the gear, the Version line
-    └── shared/           no one feature's: the bottom sheet, the tabs, the page and its tokens, m:ss
+    └── shared/           no one feature's: the bottom sheet, the tabs, the page and its tokens, m:ss, the phone's storage
 ```
 
 A feature's controller, its DOM-free logic, its tests and its CSS sit together in its folder. Its **markup** is the exception: it stays in `index.html`, so the page draws before the JS loads; the feature's `index.js` says where.
@@ -30,17 +30,17 @@ Dependencies go one way: `timer`, `history` and `chime` → `lessons` → `langu
 2. **What's shared is one more feature:** `features/shared/`, never loose at the root.
 3. **The entry point is thin:** `main.js` imports each feature's public API and registers its controllers. No logic.
 4. **No folders by technical kind** (`components/`, `helpers/`, `services/`, `utils/`, `types/`) at the root or as features. A feature may have them inside, past about 10 files.
-5. **Each feature has a public API, its `index.js`,** with named exports only: what `main.js` and other features use. From outside, import only that. Everything else is internal.
+5. **Each feature has a public API, its `index.js`,** with named exports only: what `main.js` and other features use, each listed by name (no `export *`), so nothing becomes public by accident. From outside, import only that. Everything else is internal.
 6. **Import another feature as `@features/<name>`,** never by a relative path out of the feature. Inside a feature, use relative paths (`./lotus_dial.js`).
 7. **Names are lowercase `snake_case`,** files and folders. macOS ignores case and Linux (the Pages build) doesn't, so `CountDown.js` and `countdown.js` are one file here and two there.
 8. **What changes together lives together:** code, tests and styles in the feature. Move something to `shared` only when a second feature needs it.
 9. **One way only:** `shared` imports no feature, and features never import each other in a cycle.
 
-`src/architecture.test.js` checks rules 2, 4, 5, 6, 7 and 9, and each failure says what to do. Rules 1, 3 and 8 are judgement: apply them when you add or move code.
+`src/architecture.test.js` checks rules 2, 4, 5, 6, 7 and 9, in JS and in CSS (`@import`), and the order of the features in `main.js` (the cascade, below). Each failure says what to do. Rules 1, 3 and 8 are otherwise judgement: apply them when you add or move code. Files the system leaves, whose names start with a dot (`.DS_Store`), are not checked.
 
 ## Adding code
 
 - **A file:** put it in the feature it serves. If another feature needs it, export it from that feature's `index.js`. If it serves no feature, or two features need it and neither owns it, it goes to `shared`.
-- **A feature:** a new folder with an `index.js`. Import it in `main.js` and register its controller there.
-- **CSS:** the feature's `index.js` imports its own CSS, after its exports, so a feature's CSS comes after the CSS of the features it uses. `main.js` imports `shared` first and `theme` last, and that order is the cascade's.
-- **Code that runs on import:** other features' tests load a feature's `index.js` in Node, where there is no `document`, `window` or `localStorage`. Keep module-level code free of them, or reach them through `globalThis` as `lessons/app_store.js` does.
+- **A feature:** a new folder with an `index.js`. Import it in `main.js` where its CSS should come, add it at the same place in the order `architecture.test.js` expects, and register its controller.
+- **CSS:** the feature's `index.js` imports its own CSS, after its exports, so a feature's CSS comes after the CSS of the features it uses. `main.js` imports `shared` first and `theme` last, and that order is the cascade's: sorting those imports would change which rule wins, so the test holds them to it.
+- **Code that runs on import:** other features' tests load a feature's `index.js` in Node, where there is no `document`, `window` or `localStorage`. Keep module-level code free of them. For storage, use `phoneStorage()` from `@features/shared`, as `lessons/app_store.js` does: undefined in Node, and in a browser that blocks site data, where reading `localStorage` itself throws.

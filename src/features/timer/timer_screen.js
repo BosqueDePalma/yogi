@@ -12,8 +12,7 @@
 // Commands return what should happen outside, with no callbacks:
 //   { ring: true }        play the Chime (only on time; never for a Run noticed late)
 //   { unlockAudio: true } a Preset was selected or a Run started inside this tap, so audio can be unlocked
-import * as teaching from "@features/lessons";
-import { describeLesson, describeRuns } from "@features/lessons";
+import * as lessons from "@features/lessons";
 import { formatCountdown } from "./countdown.js";
 import { ENGLISH } from "@features/language";
 
@@ -31,7 +30,7 @@ export function createTimerScreen(store) {
   // Files a Run that reached zero, or one left paused past the Lesson Gap.
   function tick(now) {
     const before = store.getState();
-    const { state, completed, late } = teaching.check(before, now);
+    const { state, completed, late } = lessons.check(before, now);
     if (state === before) return {};
     armed = null;
     store.setState(state);
@@ -52,7 +51,7 @@ export function createTimerScreen(store) {
     }
     if (armedPresetAt(now) === preset) {
       armed = null;
-      store.setState(teaching.stop(state, now));
+      store.setState(lessons.stop(state, now));
       select(preset);
       return { ...effects, unlockAudio: true };
     }
@@ -62,11 +61,11 @@ export function createTimerScreen(store) {
 
   function select(preset) {
     finish = null; // a selection ends the 0:00 pulse and the settling
-    selected = { preset, timeMs: teaching.durationMs(preset) };
+    selected = { preset, timeMs: lessons.durationMs(preset) };
   }
 
   function startSelected(now, effects) {
-    store.setState(teaching.start(store.getState(), selected.preset, now, selected.timeMs));
+    store.setState(lessons.start(store.getState(), selected.preset, now, selected.timeMs));
     selected = null;
     return { ...effects, unlockAudio: true };
   }
@@ -74,7 +73,7 @@ export function createTimerScreen(store) {
   // − (direction -1) and + (+1) Adjust the Selected Preset's time. With nothing selected they do nothing.
   function adjust(direction, now) {
     const effects = tick(now);
-    if (selected) selected = { ...selected, timeMs: teaching.adjust(selected.preset, selected.timeMs, direction) };
+    if (selected) selected = { ...selected, timeMs: lessons.adjust(selected.preset, selected.timeMs, direction) };
     return effects;
   }
 
@@ -86,7 +85,7 @@ export function createTimerScreen(store) {
     const state = store.getState();
     if (!state.activeRun) return selected ? startSelected(now, effects) : effects;
     armed = null;
-    store.setState(teaching.isPaused(state) ? teaching.resume(state, now) : teaching.pause(state, now));
+    store.setState(lessons.isPaused(state) ? lessons.resume(state, now) : lessons.pause(state, now));
     return effects;
   }
 
@@ -98,9 +97,9 @@ export function createTimerScreen(store) {
       return {};
     }
     const state = store.getState();
-    if (!teaching.isPaused(state)) return {};
+    if (!lessons.isPaused(state)) return {};
     armed = null;
-    store.setState(teaching.stop(state, now));
+    store.setState(lessons.stop(state, now));
     return {};
   }
 
@@ -119,13 +118,13 @@ export function createTimerScreen(store) {
     const { t } = text;
     const state = store.getState();
     const running = Boolean(state.activeRun);
-    const paused = teaching.isPaused(state);
-    const lesson = teaching.currentLesson(state, now);
+    const paused = lessons.isPaused(state);
+    const lesson = lessons.currentLesson(state, now);
     const runs = lesson?.runs ?? [];
     const shared = {
       armedPreset: armedPresetAt(now),
       lessonHeading: lesson && lessonHeading(lesson, text),
-      lessonRuns: describeRuns([...runs].reverse(), text), // newest first
+      lessonRuns: lessons.describeRuns([...runs].reverse(), text), // newest first
     };
     if (selected) {
       const timeText = formatCountdown(selected.timeMs);
@@ -136,20 +135,20 @@ export function createTimerScreen(store) {
         dialLabel: t("dialStart", { time: timeText }),
         selectedPreset: selected.preset,
         adjust: {
-          step: teaching.adjustStepSeconds(selected.preset),
-          canRemove: teaching.adjust(selected.preset, selected.timeMs, -1) !== selected.timeMs,
-          canAdd: teaching.adjust(selected.preset, selected.timeMs, +1) !== selected.timeMs,
+          step: lessons.adjustStepSeconds(selected.preset),
+          canRemove: lessons.adjust(selected.preset, selected.timeMs, -1) !== selected.timeMs,
+          canAdd: lessons.adjust(selected.preset, selected.timeMs, +1) !== selected.timeMs,
         },
         running: false,
         // The start of the Run, drawn over the Preset's own time: it stands still while she Adjusts.
-        dial: { durationMs: teaching.durationMs(selected.preset), elapsedMs: 0 },
+        dial: { durationMs: lessons.durationMs(selected.preset), elapsedMs: 0 },
       };
     }
     const pulsing = !running && finish !== null && now < finish.until;
     const settling = !running && !pulsing && finish !== null && now < finish.until + SETTLE_MS;
     const mode = paused ? "paused" : running ? "running" : pulsing ? "pulsing" : settling ? "settling" : "ready";
     const shown = running ? state.activeRun : pulsing ? finish.run : null;
-    const remainingText = running && formatCountdown(teaching.remaining(state, now));
+    const remainingText = running && formatCountdown(lessons.remaining(state, now));
     return {
       countdown: running ? remainingText : mode === "ready" ? t("ready") : "0:00",
       mode,
@@ -158,7 +157,7 @@ export function createTimerScreen(store) {
       selectedPreset: null,
       adjust: null,
       running,
-      dial: shown && { durationMs: teaching.runDurationMs(shown), elapsedMs: dialElapsedMs(state, shown, now) },
+      dial: shown && { durationMs: lessons.runDurationMs(shown), elapsedMs: dialElapsedMs(state, shown, now) },
     };
   }
 
@@ -168,13 +167,13 @@ export function createTimerScreen(store) {
 // How far the Lotus dial is through the Run on show: the time it has counted (standing
 // still while paused), then on past zero through the celebration.
 function dialElapsedMs(state, run, now) {
-  const durationMs = teaching.runDurationMs(run);
-  if (run === state.activeRun) return durationMs - teaching.remaining(state, now);
+  const durationMs = lessons.runDurationMs(run);
+  if (run === state.activeRun) return durationMs - lessons.remaining(state, now);
   return durationMs + (now - run.endedAt);
 }
 
 // "This lesson · 5 runs · 14 min", counted as History counts the Lesson.
 function lessonHeading(lesson, text) {
-  const { runs, total } = describeLesson(teaching.summarizeLesson(lesson), text);
+  const { runs, total } = lessons.describeLesson(lessons.summarizeLesson(lesson), text);
   return text.t("lessonHeading", { runs, total });
 }

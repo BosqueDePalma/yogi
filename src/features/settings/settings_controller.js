@@ -18,6 +18,7 @@ export default class extends Controller {
   }
 
   render() {
+    if (!this.hasVersionTarget) return; // the line left out of the page: nothing to write
     const { built, commit } = this.versionTarget.dataset;
     const version = describeVersion(built, commit, appLanguage.text);
     if (version) this.versionTarget.textContent = version;

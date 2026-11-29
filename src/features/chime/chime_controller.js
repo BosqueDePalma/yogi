@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus";
 import * as player from "./player.js";
 import { store } from "@features/lessons";
+import { phoneStorage } from "@features/shared";
 import { createChime } from "./chime.js";
 
 // The Chime selector (in Settings), and the Chime at zero. The rules live in chime.js; this
@@ -10,7 +11,7 @@ export default class extends Controller {
   static targets = ["option"];
 
   connect() {
-    this.chime = createChime({ storage: localStorage, player, isRunning: () => Boolean(store.getState().activeRun) });
+    this.chime = createChime({ storage: phoneStorage(), player, isRunning: () => Boolean(store.getState().activeRun) });
     for (const option of this.optionTargets) option.checked = option.value === this.chime.current;
     this.onTap = () => this.chime.tap();
     this.element.addEventListener("touchend", this.onTap, { passive: true });
