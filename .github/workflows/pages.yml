@@ -1,9 +1,15 @@
-# Builds Yogi Timer and publishes it to GitHub Pages on every push to main.
+# Builds Yogi Timer and publishes it to GitHub Pages on every push to main. On Thursdays it
+# only checks (ticket 32): a vulnerability can appear without a push. It doesn't publish then,
+# since the build date is in index.html and the Teacher's app would update for nothing. A Mac
+# agent reads the result (tools/code_health/weekly_notice.js). GitHub turns the schedule off
+# after 60 days without a push: turn it back on in the Actions tab.
 name: Pages
 
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "0 15 * * 4" # Thursdays, 9:00 in UTC−6
   workflow_dispatch:
 
 permissions:
@@ -19,27 +25,36 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
       # Not `npm ci`: the lock file, made on a Mac, leaves out packages the bundler needs only on
       # Linux (@emnapi/*), and `npm ci` refuses to fill them in.
       - run: npm install --no-audit --no-fund
+      # Stops at a high vulnerability in what reaches the iPhone (ticket 32). The build tools'
+      # go to the summary below, and to the code_health page.
+      - run: npm audit --omit=dev --audit-level=high
       # The folder rules: dependency-cruiser, then Vitest with architecture.test.js (ticket 31).
       # Separate steps, so the log says which one failed.
       - run: npm run deps
       - run: npm test
       - run: npm run build
+      # What's behind and what's vulnerable, in the run's summary.
+      - run: npm run --silent health:deps >> "$GITHUB_STEP_SUMMARY"
       # The dependency map, drawn with Graphviz, published at …/yogi/code_health/ (ticket 31).
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends graphviz
-      - run: npm run health:map
-      - uses: actions/upload-pages-artifact@v3
+      - if: github.event_name != 'schedule'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends graphviz
+      - if: github.event_name != 'schedule'
+        run: npm run health:map
+      - if: github.event_name != 'schedule'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
   deploy:
+    if: github.event_name != 'schedule'
     needs: build
     runs-on: ubuntu-latest
     environment:
@@ -47,4 +62,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

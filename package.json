@@ -13,6 +13,7 @@
     "deps": "depcruise src --output-type err-long",
     "health": "npm run deps && npm test",
     "health:map": "node tools/code_health/write_map.js",
+    "health:deps": "node tools/code_health/print_dependencies.js",
     "prepare": "git config core.hooksPath .githooks",
     "icons": "pwa-assets-generator"
   },
