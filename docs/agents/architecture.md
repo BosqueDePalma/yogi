@@ -1,6 +1,6 @@
 # Architecture: folders by feature
 
-Where code goes in `src/`, and the rules for it. `npm run health` checks most of them: ESLint with boundaries, dependency-cruiser and `src/architecture.test.js`. Decided in [ticket 30](../../.scratch/yogi-timer/issues/30-folders-by-feature.md).
+Where code goes in `src/`, and the rules for it. `npm run health` checks most of them: dependency-cruiser and `src/architecture.test.js`. Decided in [ticket 30](../../.scratch/yogi-timer/issues/30-folders-by-feature.md).
 
 ## Where things live
 
@@ -36,15 +36,14 @@ Dependencies go one way: `timer`, `history` and `chime` → `lessons` → `langu
 8. **What changes together lives together:** code, tests and styles in the feature. Move something to `shared` only when a second feature needs it.
 9. **One way only:** `shared` imports no feature, and features never import each other in a cycle.
 
-Three checks share the rules, while [ticket 31](../../.scratch/yogi-timer/issues/31-boundary-tools.md) tries two tools against the test. `npm run health` runs all three, and the Pages workflow runs each before the build. Each failure says what to do.
+Two checks share the rules, chosen in [ticket 31](../../.scratch/yogi-timer/issues/31-boundary-tools.md) after comparing dependency-cruiser, eslint-plugin-boundaries and the test. `npm run health` runs both, and the Pages workflow runs each before the build. Each failure says what to do.
 
 | Check | Command | Config | What it checks |
 |---|---|---|---|
-| eslint-plugin-boundaries | `npm run lint` | `eslint.config.js` | 5, 6 and `shared` → no feature (9), in JS |
-| dependency-cruiser | `npm run deps` | `.dependency-cruiser.js` | 5, 6, `shared` → no feature, and no cycles between features (9), in JS |
+| dependency-cruiser | `npm run deps` | `.dependency-cruiser.js` | 5, 6, `shared` → no feature, and no cycles between features (9), in JS, and imports that lead nowhere |
 | `src/architecture.test.js` | `npm test` | | 2, 4, 7, every feature has an `index.js` (5), 5 and 6 in CSS (`@import`), and the order of the features in `main.js` (the cascade, below) |
 
-The test still holds its own checks of 5, 6 and 9 in JS, as `it.skip`, each with a comment naming the tool that covers it. Rules 1, 3 and 8 are otherwise judgement: apply them when you add or move code. Files the system leaves, whose names start with a dot (`.DS_Store`), are not checked.
+Nothing checks `export *` in an `index.js` (rule 5): watch for it in review. Rules 1, 3 and 8 are otherwise judgement: apply them when you add or move code. Files the system leaves, whose names start with a dot (`.DS_Store`), are not checked.
 
 ## The dependency map
 

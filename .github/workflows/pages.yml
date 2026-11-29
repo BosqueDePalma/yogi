@@ -27,9 +27,8 @@ jobs:
       # Not `npm ci`: the lock file, made on a Mac, leaves out packages the bundler needs only on
       # Linux (@emnapi/*), and `npm ci` refuses to fill them in.
       - run: npm install --no-audit --no-fund
-      # The folder rules: eslint-plugin-boundaries, dependency-cruiser, then Vitest with
-      # architecture.test.js (ticket 31). Separate steps, so the log says which one failed.
-      - run: npm run lint
+      # The folder rules: dependency-cruiser, then Vitest with architecture.test.js (ticket 31).
+      # Separate steps, so the log says which one failed.
       - run: npm run deps
       - run: npm test
       - run: npm run build

@@ -1,6 +1,5 @@
-// The folder rules 5, 6 and 9 (docs/agents/architecture.md), checked by `npm run deps`.
-// eslint.config.js checks 5, 6 and 9 too, and src/architecture.test.js the rest: ticket 31
-// tries the tools side by side.
+// The folder rules 5, 6 and 9 (docs/agents/architecture.md) in JS, checked by `npm run deps`.
+// src/architecture.test.js checks the rest. Chosen over eslint-plugin-boundaries in ticket 31.
 /** @type {import("dependency-cruiser").IConfiguration} */
 export default {
   forbidden: [

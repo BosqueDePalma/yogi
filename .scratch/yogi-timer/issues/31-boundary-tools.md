@@ -1,6 +1,6 @@
 # Try dependency-cruiser and eslint-plugin-boundaries for the folder rules
 
-Status: ready-for-agent
+Status: resolved
 Type: research
 Blocked by: None (can start immediately)
 Blocks: None
@@ -98,3 +98,13 @@ Decided in the same grilling session, after seeing dependency-cruiser's graph:
 - **The app never downloads it:** `code_health/**` is out of the service worker's precache, and out of its navigation fallback, so opening the map on a phone with the app installed reaches the server instead of the app.
 - Readability: left to right (`rankdir: LR`), a colour per feature, blue arrows between features (always into an `index.js`) and grey ones inside, no `main.js`, tests or CSS.
 - **Roles, by border:** an island (uses no feature, none uses it) has a dashed border, a base (used, uses none) a thick one, in both views, with the role written by its name. The fill stays the feature's colour. `roles()` in `dependency_map.js` works the role out from the imports, so the drawing and the words never disagree.
+
+### 2026-11-29: the decision — dependency-cruiser and the test
+
+**Kept:** dependency-cruiser (`npm run deps`) for rules 5, 6 and 9 in JS, and `architecture.test.js` for the rest. **Removed:** ESLint with eslint-plugin-boundaries (`eslint.config.js`, `npm run lint`, its Pages step, and eslint, the plugin and its resolver from the dev dependencies).
+
+**Why:** on the 22 cases, dependency-cruiser caught everything boundaries did, plus the cycles between features, the imports that lead nowhere, and every rule an import breaks, not only the last one that matches. boundaries' one advantage was the warning in the editor, which wasn't worth ESLint, the plugin, a resolver (~12 MB) and a second config saying what `.dependency-cruiser.js` says. The test stays for what neither tool sees: CSS, names, folders, the missing `index.js` and the order of `main.js`.
+
+**The skipped tests are deleted,** not kept as `it.skip`: imports in JS, `shared` free of features, and the cycles. Git has them. The imports test now checks only stylesheets (`wrongCssImport`). `npm run health` is `deps`, then `test`.
+
+Still unchecked by anything: `export *` in an `index.js`, and an `import()` with a computed path. `docs/agents/architecture.md` says to watch for the first in review.

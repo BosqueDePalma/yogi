@@ -10,9 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "eslint src",
     "deps": "depcruise src --output-type err-long",
-    "health": "npm run lint && npm run deps && npm test",
+    "health": "npm run deps && npm test",
     "health:map": "node tools/code_health/write_map.js",
     "icons": "pwa-assets-generator"
   },
@@ -22,9 +21,6 @@
   "devDependencies": {
     "@vite-pwa/assets-generator": "^2.0.0",
     "dependency-cruiser": "^18.9.0",
-    "eslint": "^10.16.0",
-    "eslint-import-resolver-typescript": "^4.4.5",
-    "eslint-plugin-boundaries": "^7.4.5",
     "typescript": "^6.0.3",
     "vite": "^8.3.8",
     "vite-plugin-pwa": "^2.0.0",

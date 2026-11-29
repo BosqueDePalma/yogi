@@ -1,4 +1,5 @@
-// The folder rules (docs/agents/architecture.md), checked on every `npm test`, so the Pages
+// The folder rules (docs/agents/architecture.md) that dependency-cruiser doesn't check: the folders,
+// the names, CSS imports and the order of main.js. Checked on every `npm test`, so the Pages
 // workflow never publishes a build that breaks them. Each failure says what to do instead.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, posix, relative, sep } from "node:path";
@@ -47,31 +48,11 @@ const imports = files
   .filter((file) => file.endsWith(".js") || file.endsWith(".css"))
   .flatMap((file) => importsOf(file).map((spec) => ({ file, spec })));
 
-// Which features each feature imports, whichever way it imports them.
-function featureGraph() {
-  const graph = new Map(features.map((name) => [name, new Set()]));
-  for (const { file, spec } of imports) {
-    const from = featureOf(file);
-    const to = spec.startsWith(".") ? featureOf(posix.normalize(posix.join(posix.dirname(file), spec))) : spec.match(/^@features\/([^/]+)/)?.[1];
-    if (from && to && to !== from) graph.get(from).add(to);
-  }
-  return graph;
-}
-
-// What's wrong with one import, by rules 5 and 6, or null when nothing is.
-function wrongImport({ file, spec }) {
-  const own = featureOf(file);
-  const feature = spec.match(/^@features\/([^/]+)/)?.[1];
-  if (spec.startsWith(".")) {
-    const other = featureOf(posix.normalize(posix.join(posix.dirname(file), spec)));
-    if (!own) return `src/${file} imports "${spec}": main.js uses features only through @features/<name>`;
-    if (other !== own && file.endsWith(".css")) return `src/${file} imports "${spec}", inside another feature: a feature's CSS comes in with its own index.js; put the rule in the feature it styles`;
-    if (other !== own) return `src/${file} imports "${spec}", inside another feature: import it from @features/${other ?? "<name>"}`;
-  } else if (spec.startsWith("@features/")) {
-    if (spec !== `@features/${feature}`) return `src/${file} imports "${spec}": import @features/${feature}, its public API; anything it doesn't export is internal`;
-    if (feature === own) return `src/${file} imports "${spec}", its own feature: use a relative path, like ./${feature}.js`;
-    if (!features.includes(feature)) return `src/${file} imports "${spec}": there is no feature ${feature}`;
-  }
+// What's wrong with a stylesheet's @import, by rules 5 and 6, or null when nothing is: a
+// feature's CSS comes in with its own index.js, so a stylesheet never reaches another feature.
+function wrongCssImport({ file, spec }) {
+  const leaves = spec.startsWith(".") && featureOf(posix.normalize(posix.join(posix.dirname(file), spec))) !== featureOf(file);
+  if (leaves || spec.startsWith("@features/")) return `src/${file} imports "${spec}", inside another feature: a feature's CSS comes in with its own index.js; put the rule in the feature it styles`;
   return null;
 }
 
@@ -106,17 +87,11 @@ describe("the folders", () => {
 });
 
 describe("the imports", () => {
-  // Ticket 31: dependency-cruiser (feature-public-api, main-public-api, feature-by-alias,
-  // own-feature-relative) and eslint-plugin-boundaries (boundaries/dependencies) check this in JS.
-  it.skip("reach another feature only through its public API, as @features/<name>, in JS (rules 5 and 6)", () => {
-    const js = imports.filter(({ file }) => file.endsWith(".js"));
-    expect(js.map(wrongImport).filter(Boolean)).toEqual([]);
-  });
-
-  // Neither tool reads CSS, so this one stays.
-  it("reach another feature only through its public API, in CSS (rules 5 and 6)", () => {
+  // In JS, dependency-cruiser checks rules 5, 6 and 9 (`npm run deps`, .dependency-cruiser.js).
+  // It doesn't read CSS, so this test does.
+  it("reach no other feature from a stylesheet (rules 5 and 6)", () => {
     const css = imports.filter(({ file }) => file.endsWith(".css"));
-    expect(css.map(wrongImport).filter(Boolean)).toEqual([]);
+    expect(css.map(wrongCssImport).filter(Boolean)).toEqual([]);
   });
 
   // Each feature's index.js brings its CSS, so the order of these imports is the cascade's: the
@@ -135,30 +110,5 @@ describe("the imports", () => {
       "@features/install_guide",
       "@features/theme",
     ]);
-  });
-
-  // Ticket 31: dependency-cruiser (shared-uses-no-feature) and eslint-plugin-boundaries
-  // (boundaries/dependencies) check this in JS. In CSS the test above already bars every
-  // import into another feature, so CSS can make neither this mistake nor a cycle.
-  it.skip("keep shared free of every feature (rule 9)", () => {
-    const used = [...featureGraph().get("shared") ?? []];
-    expect(used.map((name) => `features/shared imports @features/${name}: shared uses no feature; move what it needs into shared, or the code into ${name}`)).toEqual([]);
-  });
-
-  // Ticket 31: dependency-cruiser (no-feature-cycles) checks this; eslint-plugin-boundaries can't.
-  it.skip("go one way between features, with no cycle (rule 9)", () => {
-    const graph = featureGraph();
-    const cycles = new Map(); // one entry per set of features in a cycle
-    const visit = (name, path) => {
-      if (path.includes(name)) {
-        const cycle = [...path.slice(path.indexOf(name)), name];
-        const members = [...new Set(cycle)].sort().join();
-        if (!cycles.has(members)) cycles.set(members, cycle.join(" → "));
-        return;
-      }
-      for (const next of graph.get(name) ?? []) visit(next, [...path, name]);
-    };
-    for (const name of features) visit(name, []);
-    expect([...cycles.values()].map((cycle) => `${cycle}: these features import each other; move what they share into one of them, or into shared`)).toEqual([]);
   });
 });
