@@ -1,9 +1,12 @@
 // The launchd agent's job, Thursdays at 12:00 (ticket 32): asks gh about the last weekly run of
-// the Pages workflow, logs what it finds, and opens a dialog when something needs a look.
+// the Pages workflow and npm about the dependencies, logs what it finds, and opens a dialog when
+// the run needs a look.
 // Installed by `npm run health:notice-install`.
 import { execFileSync } from "node:child_process";
+import { dependencyCounts } from "./dependencies_report.js";
 import { appendEntry } from "./notice_log.js";
 import { noticeFor, noticeForError } from "./notices.js";
+import { npmReport } from "./npm_checks.js";
 
 const REPO = "BosqueDePalma/yogi"; // where the Pages workflow runs
 
@@ -31,6 +34,15 @@ end run`;
   execFileSync("osascript", ["-e", script, notice, url ?? ""]);
 }
 
-const entry = entryNow(new Date());
+// What npm says here, for the session's health status: counts only, never a dialog.
+function dependenciesNow() {
+  try {
+    return dependencyCounts(npmReport());
+  } catch {
+    return null;
+  }
+}
+
+const entry = { ...entryNow(new Date()), dependencies: dependenciesNow() };
 appendEntry(entry);
 if (entry.notice) dialog(entry.notice, entry.run?.url);

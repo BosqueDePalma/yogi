@@ -29,6 +29,14 @@ export const dependencyReport = ({ checkedAt, outdatedJson, auditJson, shippedAu
   vulnerabilities: vulnerabilities(auditJson),
 });
 
+// Just the numbers, for the Mac's weekly log and the session's health status.
+export const dependencyCounts = ({ checkedAt, outdated, shipped, vulnerabilities }) => ({
+  checkedAt,
+  behind: outdated.length,
+  shipped,
+  all: vulnerabilities.length,
+});
+
 const why = ({ advisories, from }, link) =>
   [...advisories.map(link), ...(from.length ? [`from ${from.join(", ")}`] : [])].join("; ");
 

@@ -3,7 +3,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { ROOT } from "./cruise.js";
 import { LOG_DIR } from "./notice_log.js";
 
@@ -11,7 +11,7 @@ const LABEL = "com.yogi-timer.code-health";
 const PLIST = join(homedir(), "Library/LaunchAgents", `${LABEL}.plist`);
 const DOMAIN = `gui/${process.getuid()}`;
 
-// It names this Node binary and this checkout: after moving either, or changing Node with asdf,
+// It names this Node binary (its folder has npm, for weekly_notice.js) and this checkout: after moving either, or changing Node with asdf,
 // install again.
 export const agentPlist = () => `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -22,7 +22,7 @@ export const agentPlist = () => `<?xml version="1.0" encoding="UTF-8"?>
   <array><string>${process.execPath}</string><string>${join(ROOT, "tools/code_health/weekly_notice.js")}</string></array>
   <key>WorkingDirectory</key><string>${ROOT}</string>
   <key>EnvironmentVariables</key>
-  <dict><key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string></dict>
+  <dict><key>PATH</key><string>${dirname(process.execPath)}:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string></dict>
   <key>StartCalendarInterval</key>
   <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>12</integer><key>Minute</key><integer>0</integer></dict>
   <key>StandardErrorPath</key><string>${join(LOG_DIR, "notice_agent.err.log")}</string>

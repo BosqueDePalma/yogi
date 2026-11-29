@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dependenciesHtml, dependenciesMarkdown, dependencyReport } from "./dependencies_report.js";
+import { dependenciesHtml, dependenciesMarkdown, dependencyCounts, dependencyReport } from "./dependencies_report.js";
 
 // What npm said on 2026-11-29, trimmed to the fields the report reads.
 const NPM = {
@@ -89,5 +89,9 @@ Asked npm on 3 Dec 2026, 15:04 UTC.
 
 **Vulnerabilities** (\`npm audit\`): 0 in what reaches the iPhone, 0 with the build tools.
 `);
+  });
+
+  it("counts them for the Mac's weekly log", () => {
+    expect(dependencyCounts(dependencyReport(NPM))).toEqual({ checkedAt: "29 Nov 2026, 22:10 UTC", behind: 2, shipped: 0, all: 2 });
   });
 });
