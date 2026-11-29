@@ -1,0 +1,137 @@
+/* The heading shares its line with the gear, which sits where it does on the Timer tab. With
+   the install banner hidden, the Install pill takes the top left corner, across from the gear,
+   as on the Timer tab, and the heading moves under them. */
+/* Two rows: the language switch, the Install pill (in Safari) and the gear, then the heading. */
+.history-header {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  grid-template-areas: "switch pill . gear" "heading heading heading heading";
+  column-gap: 8px;
+  align-items: center;
+  margin: 4px 0 16px;
+}
+
+:root[data-install="banner"] .history-header {
+  margin-top: calc(var(--row-gap) + 4px);
+}
+
+
+.history-header .install-pill {
+  grid-area: pill;
+  justify-self: start;
+}
+
+.history-header .settings-open {
+  grid-area: gear;
+}
+
+.history-header .language-switch {
+  grid-area: switch;
+}
+
+.history-heading {
+  grid-area: heading;
+  margin: 0;
+  font-family: var(--font-rounded);
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.history-unsaved {
+  margin: -4px 0 16px;
+  color: light-dark(#b3412f, #e8806c);
+  line-height: 1.35;
+}
+
+.history-empty .placeholder {
+  padding-top: 22vh;
+}
+
+.history-hint {
+  margin: 8px 0 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+.history-lessons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.history-lesson {
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.history-lesson summary {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 44px 14px 16px;
+  list-style: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.history-lesson summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A chevron that turns when the Lesson opens. */
+.history-lesson summary::after {
+  content: "";
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform 0.2s;
+}
+
+.history-lesson[open] summary::after {
+  transform: translateY(-30%) rotate(225deg);
+}
+
+.history-when {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.history-totals {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.history-lesson .runs {
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+}
+
+.history-delete {
+  display: block;
+  width: calc(100% - 32px);
+  height: 44px;
+  margin: 4px 16px 16px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  color: light-dark(#b3412f, #e8806c);
+  font-weight: 600;
+}
+
+/* Landscape (issue 29): History is a centred column, like Settings (shared/base.css). */
+@media (orientation: landscape) and (max-height: 500px) {
+  .history {
+    max-width: var(--landscape-column);
+    margin-inline: auto;
+  }
+}

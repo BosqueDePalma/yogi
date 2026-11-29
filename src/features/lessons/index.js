@@ -6,3 +6,4 @@ export { describeLesson, describeRun, describeRuns } from "./lesson_text.js";
 export { store } from "./app_store.js";
 export { createStore } from "./store.js";
 export { saveState } from "./storage.js";
+import "./lessons.css";

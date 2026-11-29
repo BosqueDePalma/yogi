@@ -1,0 +1,71 @@
+/* In Spanish the page, written in English, stays hidden until language_controller.js has
+   written it (the head script in index.html marks this), so it never flashes in English. */
+:root[data-language-pending] body {
+  visibility: hidden;
+  animation: show-anyway 0s 2s forwards; /* should the scripts fail, the page still shows, in English */
+}
+
+@keyframes show-anyway {
+  to {
+    visibility: visible;
+  }
+}
+
+/* The EN · ES switch, in the top-left corner of both tabs: 32 px tall, with a 44 px tap area. */
+:root {
+  --language-switch-width: 68px;
+}
+
+.language-switch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: var(--language-switch-width);
+  height: 32px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--muted) 40%, transparent);
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.language-switch::after {
+  content: "";
+  position: absolute;
+  inset: -6px -4px;
+}
+
+.language-switch[data-language="en"] [lang="en"],
+.language-switch[data-language="es"] [lang="es"] {
+  color: var(--text);
+}
+
+.language-switch:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.timer > .language-switch {
+  position: absolute;
+  top: calc(var(--above-lotus) + 10px); /* level with the gear, under the install banner when it shows */
+  left: 0;
+  z-index: 1;
+}
+
+/* The Language row in Settings: two options. */
+.language .segmented {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+/* Landscape (issue 29): on the Timer tab the switch sits over the dial's corner, not under the
+   install banner, which is in the right column. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .timer > .language-switch {
+    top: 10px;
+  }
+}

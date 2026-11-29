@@ -138,7 +138,7 @@ export default class extends Controller {
     this.renderLesson(view.lessonHeading, view.lessonRuns);
   }
 
-  // The paused countdown breathes (a CSS animation, base.css), which can't transition out:
+  // The paused countdown breathes (a CSS animation, timer.css), which can't transition out:
   // on Resume it would jump to full strength. This eases it there from where it was, as
   // "Paused" and Stop fade out. With Reduce Motion on it changes at once.
   easeCountdownBack(from) {
@@ -184,7 +184,7 @@ export default class extends Controller {
     this.markOverflow();
   }
 
-  // When the Runs don't all fit, the oldest fade out at the bottom (base.css). Checked when
+  // When the Runs don't all fit, the oldest fade out at the bottom (timer.css). Checked when
   // the list changes, and when its room does (the tab shown again, a new screen size).
   markOverflow() {
     const runs = this.runsTarget;

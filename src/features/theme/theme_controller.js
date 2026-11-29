@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus";
 import { lookAt, nextChangeAt } from "./theme_clock.js";
 
-// The Theme selector in Settings: Auto (the default), Glow (base.css) or Bead (theme.css).
+// The Theme selector in Settings: Auto (the default), Glow or Bead (theme.css).
 // Glow and Bead follow the phone's light or dark mode. Auto rotates through the four looks by
 // the clock (theme_clock.js) and sets the mode itself, whatever the phone's.
 //

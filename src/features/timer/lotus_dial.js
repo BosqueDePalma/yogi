@@ -5,7 +5,7 @@
 //
 // The Run drives the picture: `update` is given how far the Run has gone and jumps there,
 // so reopening the app mid-Run shows the right point. Nothing here keeps its own clock.
-// Colours come from the --lotus-* tokens in base.css, through the class names below.
+// Colours come from the --lotus-* tokens in the Theme (theme.css), through the class names below.
 
 const NS = "http://www.w3.org/2000/svg";
 const EASE = "cubic-bezier(.3,.1,.2,1)";
@@ -97,7 +97,7 @@ export function createLotusDial(svg, { reducedMotion = false } = {}) {
     draw("circle", { class: "lotus-shine", cx: x - 1.6, cy: y - 1.6, r: 1.4 }, mala);
   }
 
-  // Om, shown in Ready (base.css fades it in and out).
+  // Om, shown in Ready (timer.css fades it in and out).
   draw("path", { class: "lotus-om", d: OM, transform: "translate(0 -38) scale(1.45)" }, mala);
 
   let shown = null; // { durationMs, elapsedMs, layers, animations, celebrating }: the Run on show

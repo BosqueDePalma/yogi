@@ -1,0 +1,448 @@
+/* The Timer tab never scrolls: it is exactly the height of the screen above the tab bar, and
+   "This lesson" takes what is left under the Presets, showing as many Runs as fit. */
+.timer {
+  --above-lotus: 0px; /* the install banner's row, when it shows */
+  display: flex;
+  flex-direction: column;
+  gap: var(--row-gap);
+  height: 100%;
+  padding-bottom: 24px;
+  overflow: hidden;
+  container-type: size; /* the Lotus dial sizes itself by the tab's height (cqh) */
+}
+
+.timer > :not(.lesson) {
+  flex-shrink: 0;
+}
+
+.dial {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+/* The Lotus dial, with the countdown laid over the middle of the lotus. The viewBox is cropped
+   to the drawing (index.html), so the lotus fills the screen's width; the gaps above and below
+   are tight, so the Presets sit where they did when the selectors were under them. */
+.lotus-frame {
+  /* What goes under the lotus, with room for two Runs: the gap, Stop, a gap, the Presets, a
+     gap, the "This lesson" heading, two rows (with a pixel or so to spare) and a glimpse of a
+     third, where the fade falls. On short screens (iPhone SE) the lotus shrinks to leave that
+     room; on an iPhone 17 and taller it is as wide as the screen. Keep it in step with those
+     sizes below. */
+  --under-lotus: calc(4px + 52px + var(--row-gap) + 72px + var(--row-gap) + 24px + 2 * 45px + 12px);
+  position: relative;
+  /* The install banner's row comes off its height, so the Presets stay where they are. */
+  width: calc(min(100%, 460px, (100cqh - var(--under-lotus)) * 524 / 556) - var(--above-lotus) * 524 / 556);
+  container-type: inline-size;
+}
+
+.lotus {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 524 / 556;
+  overflow: visible;
+}
+
+.countdown {
+  position: absolute;
+  left: 50%;
+  top: 43.1%; /* the middle of the mala; the tassel below makes the SVG taller than wide */
+  translate: -50% -50%;
+  margin: 0;
+  font-family: var(--font-rounded);
+  font-size: 25.2cqi;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-shadow: 0 0 0.12em var(--lotus-disc), 0 0 0.3em var(--lotus-disc);
+}
+
+.timer[data-ready] .countdown {
+  top: 57.9%;
+  font-size: 10.9cqi;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--lotus-text);
+  text-shadow: none;
+  transition: opacity 0.8s ease-in-out; /* fades in after settling; Stop shows it at once */
+}
+
+.timer:is([data-pulsing], [data-settling]) .countdown {
+  color: var(--lotus-zero);
+}
+
+/* After the celebration 0:00 fades out with the picture, and Ready fades in once it has gone. */
+.timer[data-settling] .countdown {
+  opacity: 0;
+  transition: opacity 0.8s ease-out;
+}
+
+.lotus .lotus-turn {
+  transform-origin: 0 0;
+}
+
+.lotus-disc {
+  fill: var(--lotus-disc);
+}
+
+.lotus-thread {
+  fill: none;
+  stroke: var(--lotus-thread);
+  stroke-width: 1.4;
+}
+
+.lotus-bead {
+  fill: var(--lotus-bead);
+}
+
+.lotus-lit {
+  fill: var(--lotus-lit);
+}
+
+.lotus-shine {
+  fill: var(--lotus-shine);
+}
+
+.lotus-glow {
+  fill: none;
+  stroke: var(--lotus-glow);
+  stroke-width: 24;
+}
+
+.lotus-ripple {
+  fill: none;
+  stroke: var(--lotus-ripple);
+  stroke-width: 1.8;
+  vector-effect: non-scaling-stroke;
+}
+
+.lotus-edge {
+  stroke: var(--bg);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.lotus-edge.thin {
+  stroke-width: 1.5;
+}
+
+.lotus-edge.thick {
+  stroke-width: 3;
+}
+
+.lotus-guru {
+  fill: var(--lotus-gold-1);
+}
+
+.lotus .p1 { fill: var(--lotus-petal-1); }
+.lotus .p2 { fill: var(--lotus-petal-2); }
+.lotus .p3 { fill: var(--lotus-petal-3); }
+.lotus .p4 { fill: var(--lotus-petal-4); }
+.lotus .g1 { fill: var(--lotus-gold-1); }
+.lotus .g2 { fill: var(--lotus-gold-2); }
+.lotus .b1 { fill: var(--lotus-blue-1); }
+.lotus .b2 { fill: var(--lotus-blue-2); }
+.lotus .b3 { fill: var(--lotus-blue-3); }
+
+/* Om shows only in Ready: it fades in once the lotus has faded out, and out as a Run starts. */
+.lotus-om {
+  fill: var(--lotus-petal-4);
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+}
+
+.timer[data-ready] .lotus-om {
+  opacity: 1;
+  transition: opacity 1.5s ease-in-out;
+}
+
+/* "Paused", under the paused countdown, and "Tap to start" under a Selected Preset's time. */
+.paused-note,
+.start-note {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  translate: -50% -50%;
+  margin: 0;
+  white-space: nowrap; /* placed from the middle, it would otherwise wrap at half the width */
+  font-size: 6.5cqi;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-shadow: 0 0 0.3em var(--lotus-disc), 0 0 0.6em var(--lotus-disc);
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+}
+
+/* A Paused Run: the countdown breathes, so a clock standing still shows from across the
+   room. With Reduce Motion on it only dims. */
+.timer[data-paused] .paused-note,
+.timer[data-selected] .start-note {
+  opacity: 1;
+}
+
+.timer[data-paused] .countdown {
+  animation: breathe 2s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timer[data-paused] .countdown {
+    animation: none;
+    opacity: 0.5;
+  }
+}
+
+/* The whole Lotus dial, tassel included, is the button that pauses and resumes a Run. */
+.dial-toggle {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+}
+
+.dial-toggle:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -4px;
+}
+
+.stop {
+  min-width: 160px;
+  height: 52px;
+  border: 2px solid var(--edge);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+/* − and + either side of Stop's place, as round as Stop is tall, their signs drawn (not
+   typed) so they sit exactly in the middle. Dimmed at a limit, they still read as buttons. */
+.stop-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.adjust-step {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 2px solid var(--edge);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.adjust-step svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.adjust-step:active:not(:disabled) {
+  background: var(--edge);
+}
+
+.adjust-step:disabled {
+  opacity: 0.35;
+}
+
+/* Stop shows only while a Run is paused, and as Cancel with a Selected Preset, when − and +
+   show too; their places stay kept, so nothing moves. They fade in and out with "Paused" and
+   "Tap to start"; hidden, they can't be tapped or reached by VoiceOver. */
+.stop,
+.adjust-step {
+  transition: opacity 0.3s ease-out, visibility 0s;
+}
+
+.timer:not([data-paused]):not([data-selected]) .stop,
+.timer:not([data-selected]) .adjust-step {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.3s ease-out, visibility 0s 0.3s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stop,
+  .adjust-step,
+  .timer:not([data-paused]):not([data-selected]) .stop,
+  .timer:not([data-selected]) .adjust-step {
+    transition: none;
+  }
+}
+
+.presets {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.preset {
+  position: relative;
+  height: 72px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-text);
+  font-family: var(--font-rounded);
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.preset small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+/* During a Run, paused or not, the Presets step back; they still work, with a confirmation. */
+.timer[data-running] .preset {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: inset 0 0 0 2px var(--edge);
+}
+
+.preset-confirm {
+  display: none;
+  font-family: var(--font);
+  font-size: 0.8rem;
+  line-height: 1.1;
+}
+
+/* "Tap again", and the Selected Preset, which looks pressed in the same strong colours. */
+.timer .preset[data-armed],
+.timer .preset[data-selected] {
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: none;
+}
+
+.preset[data-armed] .preset-label {
+  display: none;
+}
+
+.preset[data-armed] .preset-confirm {
+  display: block;
+}
+
+.lesson h2 {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* On the Timer tab, newest first, the list keeps to the room left and the oldest Runs that
+   don't fit fade out at the bottom (the controller sets data-overflows). */
+.timer .lesson {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.timer .runs {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.timer .runs[data-overflows] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
+}
+
+/* Landscape (issue 29): two columns, the Lotus dial on the left, as tall as the tab; the
+   Presets, Stop and "This lesson" on the right. While a Run counts, the right column and the
+   tab bar fade out and the dial grows into the middle; paused, they come back. */
+@media (orientation: landscape) and (max-height: 500px) {
+  /* While a Run counts on the Timer tab, and through its celebration at zero. */
+  .panels:has(> .timer:not([hidden]):is([data-running]:not([data-paused]), [data-pulsing], [data-settling])) {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .panels:has(> .timer:not([hidden]):is([data-running]:not([data-paused]), [data-pulsing], [data-settling])) + .tabbar {
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity var(--landscape-move) ease-in-out, visibility 0s var(--landscape-move);
+  }
+
+  .timer {
+    --lotus-width: min(100cqh * 524 / 556, 56cqw);
+    display: grid;
+    grid-template-columns: var(--lotus-width) 1fr;
+    grid-template-rows: auto 48px auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "lotus banner"
+      "lotus ."
+      "lotus presets"
+      "lotus stop"
+      "lotus lesson";
+    justify-content: center;
+    column-gap: 24px;
+    row-gap: 10px;
+    padding-bottom: 8px;
+    transition: grid-template-columns var(--landscape-move) ease-in-out, column-gap var(--landscape-move) ease-in-out;
+  }
+
+  .timer .dial {
+    display: contents;
+  }
+
+  .timer .lotus-frame {
+    grid-area: lotus;
+    align-self: center;
+    width: var(--lotus-width);
+  }
+
+  .timer .install-banner { grid-area: banner; margin-top: 4px; }
+  .timer .presets { grid-area: presets; }
+  .timer .stop-row { grid-area: stop; }
+  .timer .lesson { grid-area: lesson; }
+
+  /* The right column, the switch and the gear: they fade while a Run counts. */
+  .timer > :is(.install-banner, .presets, .lesson, .language-switch, .install-pill, .settings-open),
+  .timer .stop-row {
+    min-width: 0;
+    transition: opacity var(--landscape-fade) ease-in-out, visibility 0s;
+  }
+
+  .timer:is([data-running]:not([data-paused]), [data-pulsing], [data-settling]) {
+    --lotus-width: min(100cqh * 524 / 556, 100cqw);
+    grid-template-columns: var(--lotus-width) 0fr;
+    column-gap: 0; /* grid tracks animate from Safari 17.4; older iOS snaps */
+  }
+
+  /* Read from further away than in portrait; it still sits inside the mala. */
+  .timer:is([data-running]:not([data-paused]), [data-pulsing], [data-settling]) .countdown {
+    font-size: 28cqi;
+  }
+
+  .timer:is([data-running]:not([data-paused]), [data-pulsing], [data-settling]) > :is(.install-banner, .presets, .lesson, .language-switch, .install-pill, .settings-open),
+  .timer:is([data-running]:not([data-paused]), [data-pulsing], [data-settling]) .stop-row {
+    visibility: hidden;
+    opacity: 0;
+    overflow: hidden; /* at 0fr the right column's content mustn't spill over the dial */
+    transition: opacity var(--landscape-fade) ease-in-out, visibility 0s var(--landscape-fade);
+  }
+}

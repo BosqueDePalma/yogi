@@ -6,8 +6,8 @@ const COPIED_MS = 2000;
 // The install guide, in a browser on an iPhone or iPad: the banner at the top of both tabs, the
 // Install pill left once it's hidden, and what the guide's sheet shows. The rules live in
 // install_guide.js. This controller sits on <body>. It marks <html data-install="banner|pill">
-// for base.css, and marks the sheet with the steps to show and its language; the sheet itself
-// opens and closes with the `guide` controller (src/features/shared/).
+// for install_guide.css, and marks the sheet with the steps to show and its language; the sheet
+// itself opens and closes with the `guide` controller (src/features/shared/).
 export default class extends Controller {
   static targets = ["sheet", "pill"];
 

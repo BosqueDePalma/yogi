@@ -1,0 +1,22 @@
+/* A Lesson's Runs, one line each, as both tabs show them. */
+.runs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.runs li {
+  padding: 12px 16px;
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.runs li + li {
+  border-top: 1px solid var(--line);
+}
+
+.runs li[data-outcome="stopped"] {
+  color: var(--muted);
+}

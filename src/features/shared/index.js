@@ -1,5 +1,6 @@
 // What no one feature owns: the bottom sheet, the tabs, the page and its tokens (base.css), m:ss,
-// and a fake storage for tests. It uses no feature. The public API: from outside, import only from here (docs/agents/architecture.md).
+// and a fake storage for tests. It uses no feature.
+// The public API: from outside, import only from here (docs/agents/architecture.md).
 export { clock } from "./clock.js";
 export { fakeStorage } from "./fake_storage.js";
 export { default as SheetController } from "./sheet_controller.js";

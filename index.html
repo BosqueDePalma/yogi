@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title translate="no">Yogi Timer</title>
     <meta name="description" content="One-tap countdown timer for teaching yoga." />
-    <!-- The status bar: each theme's page colour (--bg in base.css and theme.css; keep in step).
+    <!-- The status bar: each theme's page colour (--bg in src/features/theme/theme.css; keep in step).
          The head script below and theme_controller.js set them for the Theme in use. -->
     <meta name="theme-color" content="#f4f7fe" data-glow="#f4f7fe" data-bead="#eef2fd" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#15171e" data-glow="#15171e" data-bead="#111634" media="(prefers-color-scheme: dark)" />
@@ -186,29 +186,29 @@
       </header>
       <div class="settings-rows">
         <div class="chime" role="radiogroup" aria-labelledby="chime-heading">
-          <span id="chime-heading" class="chime-heading" data-text="chime">Chime</span>
-          <div class="chime-options">
-            <label class="chime-option"><input type="radio" name="chime" value="bowl" data-chime-target="option" data-action="chime#choose"
+          <span id="chime-heading" class="settings-heading" data-text="chime">Chime</span>
+          <div class="segmented">
+            <label class="segmented-option"><input type="radio" name="chime" value="bowl" data-chime-target="option" data-action="chime#choose"
               aria-label="Singing bowl" data-text-label="singingBowl"><span aria-hidden="true" data-text="bowl">Bowl</span></label>
-            <label class="chime-option"><input type="radio" name="chime" value="tingsha" data-chime-target="option" data-action="chime#choose"
+            <label class="segmented-option"><input type="radio" name="chime" value="tingsha" data-chime-target="option" data-action="chime#choose"
               aria-label="Tingsha"><span aria-hidden="true" translate="no">Tingsha</span></label>
-            <label class="chime-option"><input type="radio" name="chime" value="gong" data-chime-target="option" data-action="chime#choose"
+            <label class="segmented-option"><input type="radio" name="chime" value="gong" data-chime-target="option" data-action="chime#choose"
               aria-label="Gong"><span aria-hidden="true" translate="no">Gong</span></label>
           </div>
         </div>
         <div class="theme" role="radiogroup" aria-labelledby="theme-heading" data-controller="theme">
-          <span id="theme-heading" class="chime-heading" data-text="theme">Theme</span>
-          <div class="chime-options">
-            <label class="chime-option"><input type="radio" name="theme" value="auto" data-theme-target="option" data-action="theme#choose"><span translate="no">Auto</span></label>
-            <label class="chime-option"><input type="radio" name="theme" value="glow" data-theme-target="option" data-action="theme#choose"><span translate="no">Glow</span></label>
-            <label class="chime-option"><input type="radio" name="theme" value="bead" data-theme-target="option" data-action="theme#choose"><span translate="no">Bead</span></label>
+          <span id="theme-heading" class="settings-heading" data-text="theme">Theme</span>
+          <div class="segmented">
+            <label class="segmented-option"><input type="radio" name="theme" value="auto" data-theme-target="option" data-action="theme#choose"><span translate="no">Auto</span></label>
+            <label class="segmented-option"><input type="radio" name="theme" value="glow" data-theme-target="option" data-action="theme#choose"><span translate="no">Glow</span></label>
+            <label class="segmented-option"><input type="radio" name="theme" value="bead" data-theme-target="option" data-action="theme#choose"><span translate="no">Bead</span></label>
           </div>
         </div>
         <div class="language" role="radiogroup" aria-labelledby="language-heading">
-          <span id="language-heading" class="chime-heading" data-text="language">Language</span>
-          <div class="chime-options">
-            <label class="chime-option"><input type="radio" name="language" value="en" data-language-target="option" data-action="language#choose"><span lang="en">English</span></label>
-            <label class="chime-option"><input type="radio" name="language" value="es" data-language-target="option" data-action="language#choose"><span lang="es">Español</span></label>
+          <span id="language-heading" class="settings-heading" data-text="language">Language</span>
+          <div class="segmented">
+            <label class="segmented-option"><input type="radio" name="language" value="en" data-language-target="option" data-action="language#choose"><span lang="en">English</span></label>
+            <label class="segmented-option"><input type="radio" name="language" value="es" data-language-target="option" data-action="language#choose"><span lang="es">Español</span></label>
           </div>
         </div>
       </div>
