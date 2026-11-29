@@ -33,6 +33,9 @@ jobs:
       - run: npm run deps
       - run: npm test
       - run: npm run build
+      # The dependency map, drawn with Graphviz, published at …/yogi/code_health/ (ticket 31).
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends graphviz
+      - run: npm run health:map
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

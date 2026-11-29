@@ -64,13 +64,16 @@ export default defineConfig(({ command }) => ({
         // The install guide's screenshots are only needed in a browser, before installing; the
         // Home Screen app never shows them. globPatterns leaves out .webp already; this keeps
         // them out if it ever takes images of every kind.
-        globIgnores: ["install/**"],
+        globIgnores: ["install/**", "code_health/**"],
         navigateFallback: "index.html",
+        // The dependency map (tools/code_health) is for whoever works on the code: the app never
+        // downloads it, and opening it must reach the server, not fall back to the app.
+        navigateFallbackDenylist: [/\/code_health\//],
         cleanupOutdatedCaches: true,
       },
     }),
   ],
   test: {
-    include: ["src/**/*.test.js"],
+    include: ["src/**/*.test.js", "tools/**/*.test.js"],
   },
 }));
