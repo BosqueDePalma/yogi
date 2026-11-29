@@ -63,6 +63,15 @@
         "--strictPort"
       ],
       "port": 5174
+    },
+    {
+      "name": "code-health",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "npm run health:map && python3 -m http.server 5182 --bind 127.0.0.1 --directory dist/code_health"
+      ],
+      "port": 5182
     }
   ]
 }

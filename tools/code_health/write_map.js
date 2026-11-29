@@ -1,14 +1,17 @@
 // `npm run health:map`: writes the dependency map from the code as it is now.
 //   docs/agents/dependencies.md     the map in words, kept in git; dependency_map.test.js fails
 //                                    when it no longer matches the code
-//   dist/code_health/index.html     the map drawn, by feature and by file, with the words. The
-//                                    Pages workflow runs this after the build, so it's published
-//                                    at …/yogi/code_health/. Needs Graphviz (`dot`).
+//   dist/code_health/index.html     the map drawn, by feature and by file, with the words, and
+//                                    what npm says of the dependencies (ticket 32). The Pages
+//                                    workflow runs this after the build, so it's published at
+//                                    …/yogi/code_health/. Needs Graphviz (`dot`) and the network.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { cruise, cruiseModules, pageOfFiles, ROOT } from "./cruise.js";
+import { dependenciesHtml } from "./dependencies_report.js";
 import { describeFeatures, describeFiles, HTML, markdown, roles } from "./dependency_map.js";
+import { npmReport } from "./npm_checks.js";
 import { sourceLinks } from "./source_links.js";
 
 const modules = cruiseModules();
@@ -43,6 +46,7 @@ const STYLE = `<style>
 .read{font:15px/1.5 Helvetica,Arial,sans-serif;padding:8px 16px 16px;max-width:980px;color:#222}
 .read li{margin:4px 0}.read a{color:#1a5fb4}.read code{background:#f2f2f2;border-radius:4px;padding:0 3px;font-size:13px}
 .read h2{margin:16px 0 4px}.read h3{margin:18px 0 4px}
+.read table{border-collapse:collapse;margin:6px 0}.read th,.read td{border:1px solid #ddd;padding:3px 8px;text-align:left;font-size:14px}
 .read .how{background:#f6f8fb;border-left:4px solid #1a5fb4;padding:8px 12px}
 </style>`;
 
@@ -59,11 +63,14 @@ const byFile = `<div class="read"><h2>By file, in words</h2>${describeFiles(modu
   .map(({ feature, sentences }) => `<h3>${feature}</h3><ul>${sentences.map((s) => `<li>${s}</li>`).join("")}</ul>`)
   .join("")}</div>`;
 
+// Only here, not in dependencies.md: it changes with time, not with the code.
+const dependencies = `<div class="read">${dependenciesHtml(npmReport())}</div>`;
+
 const page = pageOfFiles(svg(markFiles(cruise("dot", links.files))))
   .replace(/<title>.*?<\/title>/, "<title>Yogi Timer: dependencies</title>")
   .replace("</head>", `${STYLE}</head>`)
   .replace(/(<body[^>]*>)/, `$1${byFeature}`)
-  .replace("</body>", `${byFile}</body>`);
+  .replace("</body>", `${byFile}${dependencies}</body>`);
 
 const out = join(ROOT, "dist/code_health");
 mkdirSync(out, { recursive: true });
