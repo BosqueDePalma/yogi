@@ -9,7 +9,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "0 15 * * 4" # Thursdays, 9:00 in UTC−6
+    - cron: "0 15 * * 4" # Thursdays, 9:00 CST
   workflow_dispatch:
 
 permissions:

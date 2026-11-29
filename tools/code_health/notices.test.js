@@ -97,13 +97,13 @@ describe("npm run health:notices", () => {
 });
 
 describe("npm run health:status, at the start of each session", () => {
-  const DEPENDENCIES = { checkedAt: "3 Dec 2026, 18:00 UTC", behind: 3, shipped: 0, all: 4 };
+  const DEPENDENCIES = { checkedAt: "3 Dec 2026, 12:00 CST", behind: 3, shipped: 0, all: 4 };
   const passed = { checkedAt: "2026-12-03T18:00:00.000Z", result: "success", run: null, notice: null, dependencies: DEPENDENCIES };
   const FRIDAY = new Date("2026-12-04T16:00:00Z");
 
   it("says the weekly check passed, and what npm said", () => {
     expect(healthStatus({ entries: [passed], agentInstalled: true, now: FRIDAY })).toBe(`Code health: the weekly check passed on 2026-12-03.
-Code health: dependencies on 3 Dec 2026, 18:00 UTC: 3 behind, 0 vulnerabilities in what ships, 4 with the build tools.
+Code health: dependencies on 3 Dec 2026, 12:00 CST: 3 behind, 0 vulnerabilities in what ships, 4 with the build tools.
 `);
   });
 
@@ -115,13 +115,13 @@ Code health: dependencies on 3 Dec 2026, 18:00 UTC: 3 behind, 0 vulnerabilities 
       notice: "The weekly check ended in failure: open the run to see which step.",
     };
     expect(healthStatus({ entries: [passed, failed], agentInstalled: true, now: FRIDAY })).toBe(`Code health: the weekly check of 2026-12-03 needs a look: The weekly check ended in failure: open the run to see which step. https://github.com/BosqueDePalma/yogi/actions/runs/4242
-Code health: dependencies on 3 Dec 2026, 18:00 UTC: 3 behind, 0 vulnerabilities in what ships, 4 with the build tools.
+Code health: dependencies on 3 Dec 2026, 12:00 CST: 3 behind, 0 vulnerabilities in what ships, 4 with the build tools.
 `);
   });
 
   it("says when the Mac stopped checking", () => {
     expect(healthStatus({ entries: [passed], agentInstalled: true, now: new Date("2026-12-14T16:00:00Z") })).toBe(`Code health: the Mac last checked on 2026-12-03, more than 8 days ago. See ~/Library/Logs/yogi-timer/notice_agent.err.log.
-Code health: dependencies on 3 Dec 2026, 18:00 UTC: 3 behind, 0 vulnerabilities in what ships, 4 with the build tools.
+Code health: dependencies on 3 Dec 2026, 12:00 CST: 3 behind, 0 vulnerabilities in what ships, 4 with the build tools.
 `);
   });
 

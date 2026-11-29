@@ -32,7 +32,7 @@ const NOTHING = {
 describe("the dependencies, in words", () => {
   it("reads what's behind and what's vulnerable from npm", () => {
     expect(dependencyReport(NPM)).toEqual({
-      checkedAt: "29 Nov 2026, 22:10 UTC",
+      checkedAt: "29 Nov 2026, 16:10 CST",
       outdated: [
         { name: "typescript", current: "6.0.3", wanted: "6.0.3", latest: "7.0.2" },
         { name: "vite", current: "8.3.8", wanted: "8.4.0", latest: "8.4.0" },
@@ -53,7 +53,7 @@ describe("the dependencies, in words", () => {
   it("writes Markdown for the weekly run's summary", () => {
     expect(dependenciesMarkdown(dependencyReport(NPM))).toBe(`## Dependencies
 
-Asked npm on 29 Nov 2026, 22:10 UTC.
+Asked npm on 29 Nov 2026, 16:10 CST.
 
 **Outdated** (\`npm outdated\`): 2 behind.
 
@@ -73,7 +73,7 @@ Asked npm on 29 Nov 2026, 22:10 UTC.
 
   it("writes HTML for the code_health page", () => {
     expect(dependenciesHtml(dependencyReport(NPM))).toBe(`<h2>Dependencies</h2>
-<p>Asked npm on 29 Nov 2026, 22:10 UTC.</p>
+<p>Asked npm on 29 Nov 2026, 16:10 CST.</p>
 <p><b>Outdated</b> (<code>npm outdated</code>): 2 behind.</p>
 <table><tr><th>Package</th><th>Current</th><th>Wanted</th><th>Latest</th></tr><tr><td>typescript</td><td>6.0.3</td><td>6.0.3</td><td>7.0.2</td></tr><tr><td>vite</td><td>8.3.8</td><td>8.4.0</td><td>8.4.0</td></tr></table>
 <p><b>Vulnerabilities</b> (<code>npm audit</code>): 0 in what reaches the iPhone, 2 with the build tools.</p>
@@ -83,7 +83,7 @@ Asked npm on 29 Nov 2026, 22:10 UTC.
   it("says so, without tables, when nothing is behind or vulnerable", () => {
     expect(dependenciesMarkdown(dependencyReport(NOTHING))).toBe(`## Dependencies
 
-Asked npm on 3 Dec 2026, 15:04 UTC.
+Asked npm on 3 Dec 2026, 09:04 CST.
 
 **Outdated** (\`npm outdated\`): none behind.
 
@@ -92,6 +92,6 @@ Asked npm on 3 Dec 2026, 15:04 UTC.
   });
 
   it("counts them for the Mac's weekly log", () => {
-    expect(dependencyCounts(dependencyReport(NPM))).toEqual({ checkedAt: "29 Nov 2026, 22:10 UTC", behind: 2, shipped: 0, all: 2 });
+    expect(dependencyCounts(dependencyReport(NPM))).toEqual({ checkedAt: "29 Nov 2026, 16:10 CST", behind: 2, shipped: 0, all: 2 });
   });
 });

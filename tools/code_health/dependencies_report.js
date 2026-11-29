@@ -16,14 +16,15 @@ export const vulnerabilities = (json) =>
     from: via.filter((v) => typeof v === "string"),
   }));
 
-// A moment as the page and the summary write it, in UTC (the workflow's clock): "29 Nov 2026, 22:10 UTC".
-export const utcStamp = (date) =>
-  `${new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(date)} UTC`;
+// A moment as the page and the summary write it, in CST (UTC−6, all year), whatever the clock of
+// the machine that writes it, the workflow's included: "29 Nov 2026, 16:10 CST".
+export const cstStamp = (date) =>
+  `${new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Etc/GMT+6" }).format(date)} CST`;
 
 // The report: when npm was asked, what's behind, how many vulnerabilities reach the iPhone (`npm audit --omit=dev`),
 // and every vulnerability, build tools included (`npm audit`).
 export const dependencyReport = ({ checkedAt, outdatedJson, auditJson, shippedAuditJson }) => ({
-  checkedAt: utcStamp(checkedAt),
+  checkedAt: cstStamp(checkedAt),
   outdated: outdated(outdatedJson),
   shipped: shippedAuditJson.metadata.vulnerabilities.total,
   vulnerabilities: vulnerabilities(auditJson),
