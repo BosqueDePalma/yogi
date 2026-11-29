@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createTimerScreen } from "./timer_screen.js";
-import { createText } from "../language/language.js";
+import { createText } from "@features/language";
 
 // Times in ms; hours past midnight on 22 Nov 2026 (UTC).
 const t = (h, m = 0, s = 0, ms = 0) => Date.UTC(2026, 10, 22, h, m, s, ms);

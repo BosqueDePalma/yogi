@@ -1,4 +1,5 @@
 import { execSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
@@ -29,6 +30,11 @@ try {
 // under /yogi/. The dev server stays at the root, where the Simulator's Home Screen app points.
 export default defineConfig(({ command }) => ({
   base: command === "build" ? "/yogi/" : "/",
+  // A feature is imported from outside only by its public API: @features/lessons is
+  // src/features/lessons/index.js (docs/agents/architecture.md). jsconfig.json says the same to the editor.
+  resolve: {
+    alias: { "@features": fileURLToPath(new URL("./src/features", import.meta.url)) },
+  },
   plugins: [
     VitePWA({
       registerType: "autoUpdate",

@@ -12,10 +12,10 @@
 // Commands return what should happen outside, with no callbacks:
 //   { ring: true }        play the Chime (only on time; never for a Run noticed late)
 //   { unlockAudio: true } a Preset was selected or a Run started inside this tap, so audio can be unlocked
-import * as teaching from "../lessons/lessons.js";
-import { describeLesson, describeRuns } from "../lessons/lesson_text.js";
+import * as teaching from "@features/lessons";
+import { describeLesson, describeRuns } from "@features/lessons";
 import { formatCountdown } from "./countdown.js";
-import { ENGLISH } from "../language/language.js";
+import { ENGLISH } from "@features/language";
 
 const CONFIRM_MS = 3_000; // how long a Preset shows "Tap again"
 const PULSE_MS = 4_000; // how long 0:00 pulses after a Run completes

@@ -1,7 +1,7 @@
 // The text of Lessons and Runs, as both tabs show it. No DOM here, so it can be tested directly.
 import { ranMs, runDurationMs } from "./lessons.js";
-import { ENGLISH } from "../language/language.js";
-import { clock } from "../shared/clock.js";
+import { ENGLISH } from "@features/language";
+import { clock } from "@features/shared";
 
 // "3 min · completed" or "5 min · stopped 2:41" (the whole seconds it counted, pauses left out).
 // An Adjusted Run shows its own time: "1:30 · completed", or "2 min" when it is whole minutes.

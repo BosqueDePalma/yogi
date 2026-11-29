@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 import * as player from "./player.js";
-import { store } from "../lessons/app_store.js";
+import { store } from "@features/lessons";
 import { createChime } from "./chime.js";
 
 // The Chime selector (in Settings), and the Chime at zero. The rules live in chime.js; this

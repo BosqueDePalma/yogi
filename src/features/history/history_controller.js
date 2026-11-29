@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
-import { appLanguage } from "../language/app_language.js";
-import { store } from "../lessons/app_store.js";
+import { appLanguage } from "@features/language";
+import { store } from "@features/lessons";
 import { createHistoryScreen } from "./history_screen.js";
 
 // The History tab. The rows come from history_screen.js; this controller draws them and

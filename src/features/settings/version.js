@@ -1,5 +1,5 @@
 // The Settings sheet's Version line. No DOM here, so it can be tested directly.
-import { ENGLISH } from "../language/language.js";
+import { ENGLISH } from "@features/language";
 
 // The version line: "Version 24 Nov 2026 · 304be28", from the build's date ("2026-11-24", a
 // calendar day, so read in UTC) and short commit (empty when not built from git). Null when

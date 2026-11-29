@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { describeVersion } from "./version.js";
-import { createText } from "../language/language.js";
+import { createText } from "@features/language";
 
 describe("the version line", () => {
   it("dates the build in the app's language, on its own calendar day", () => {

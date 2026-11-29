@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createHistoryScreen } from "./history_screen.js";
-import { createStore } from "../lessons/store.js";
-import { saveState } from "../lessons/storage.js";
-import { fakeStorage } from "../shared/fake_storage.js";
-import { createText } from "../language/language.js";
+import { createStore, saveState } from "@features/lessons";
+import { fakeStorage } from "@features/shared";
+import { createText } from "@features/language";
 
 // Times in ms; hours past midnight on 21 Nov 2026 (UTC).
 const t = (h, m = 0, s = 0) => Date.UTC(2026, 10, 21, h, m, s);

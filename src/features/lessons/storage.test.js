@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { loadState, saveState } from "./storage.js";
-import { fakeStorage } from "../shared/fake_storage.js";
+import { fakeStorage } from "@features/shared";
 
 const empty = { lessons: [], activeRun: null };
 

@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
-import { appLanguage } from "../language/app_language.js";
+import { appLanguage } from "@features/language";
 import { describeVersion } from "./version.js";
 
 // The Settings sheet (the dialog in index.html, opened by the `sheet` controller): its Version

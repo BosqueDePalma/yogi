@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { describeRun, describeRuns, describeLesson } from "./lesson_text.js";
-import { createText } from "../language/language.js";
+import { createText } from "@features/language";
 
 describe("a Run in the lesson list", () => {
   it("shows a Completed Run by its Preset", () => {
