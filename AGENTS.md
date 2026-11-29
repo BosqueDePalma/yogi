@@ -20,7 +20,7 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 ## Code health at the start of a session
 
-A SessionStart hook (`.claude/settings.json`) runs `npm run health:status`, whose `Code health:` lines open each session. Before anything else, tell the user any line that isn't a passed check: a failed or missing weekly check, the Mac not checking, dependencies behind or vulnerable, or the weekly agent not installed (offer `npm run health:notice-install`, and run it only on their yes).
+[CODE_HEALTH.md](CODE_HEALTH.md) lists every check, when it runs, and how to remove it; read it before adding one. A SessionStart hook (`.claude/settings.json`) runs `npm run health:status`, whose `Code health:` lines open each session. Before anything else, tell the user any line that isn't a passed check: a failed or missing weekly check, the Mac not checking, dependencies behind or vulnerable, the weekly agent not installed (offer `npm run health:notice-install`, and run it only on their yes), or a review of the practices past due.
 
 ## Pushing
 

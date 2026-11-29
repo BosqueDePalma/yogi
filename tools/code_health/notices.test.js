@@ -100,9 +100,10 @@ describe("npm run health:status, at the start of each session", () => {
   const DEPENDENCIES = { checkedAt: "3 Dec 2026, 12:00 CST", behind: 3, shipped: 0, all: 4 };
   const passed = { checkedAt: "2026-12-03T18:00:00.000Z", result: "success", run: null, notice: null, dependencies: DEPENDENCIES };
   const FRIDAY = new Date("2026-12-04T16:00:00Z");
+  const REVIEWED = "2026-11-29"; // CODE_HEALTH.md's "Last reviewed:" line
 
   it("says the weekly check passed, and what npm said", () => {
-    expect(healthStatus({ entries: [passed], agentInstalled: true, now: FRIDAY })).toBe(`Code health: the weekly check passed on 2026-12-03.
+    expect(healthStatus({ entries: [passed], agentInstalled: true, now: FRIDAY, reviewedOn: REVIEWED })).toBe(`Code health: the weekly check passed on 2026-12-03.
 Code health: dependencies on 3 Dec 2026, 12:00 CST: 3 behind, 0 vulnerabilities in what ships, 4 with the build tools.
 `);
   });
@@ -114,25 +115,31 @@ Code health: dependencies on 3 Dec 2026, 12:00 CST: 3 behind, 0 vulnerabilities 
       run: { id: 4242, url: "https://github.com/BosqueDePalma/yogi/actions/runs/4242", createdAt: "2026-12-03T15:04:11Z" },
       notice: "The weekly check ended in failure: open the run to see which step.",
     };
-    expect(healthStatus({ entries: [passed, failed], agentInstalled: true, now: FRIDAY })).toBe(`Code health: the weekly check of 2026-12-03 needs a look: The weekly check ended in failure: open the run to see which step. https://github.com/BosqueDePalma/yogi/actions/runs/4242
+    expect(healthStatus({ entries: [passed, failed], agentInstalled: true, now: FRIDAY, reviewedOn: REVIEWED })).toBe(`Code health: the weekly check of 2026-12-03 needs a look: The weekly check ended in failure: open the run to see which step. https://github.com/BosqueDePalma/yogi/actions/runs/4242
 Code health: dependencies on 3 Dec 2026, 12:00 CST: 3 behind, 0 vulnerabilities in what ships, 4 with the build tools.
 `);
   });
 
   it("says when the Mac stopped checking", () => {
-    expect(healthStatus({ entries: [passed], agentInstalled: true, now: new Date("2026-12-14T16:00:00Z") })).toBe(`Code health: the Mac last checked on 2026-12-03, more than 8 days ago. See ~/Library/Logs/yogi-timer/notice_agent.err.log.
+    expect(healthStatus({ entries: [passed], agentInstalled: true, now: new Date("2026-12-14T16:00:00Z"), reviewedOn: REVIEWED })).toBe(`Code health: the Mac last checked on 2026-12-03, more than 8 days ago. See ~/Library/Logs/yogi-timer/notice_agent.err.log.
 Code health: dependencies on 3 Dec 2026, 12:00 CST: 3 behind, 0 vulnerabilities in what ships, 4 with the build tools.
 `);
   });
 
   it("says when nothing has been checked yet", () => {
-    expect(healthStatus({ entries: [], agentInstalled: true, now: FRIDAY })).toBe("Code health: no weekly check logged yet; the agent runs on Thursdays at 12:00.\n");
+    expect(healthStatus({ entries: [], agentInstalled: true, now: FRIDAY, reviewedOn: REVIEWED })).toBe("Code health: no weekly check logged yet; the agent runs on Thursdays at 12:00.\n");
   });
 
   it("asks to install the agent when it isn't", () => {
-    expect(healthStatus({ entries: [], agentInstalled: false, now: FRIDAY })).toBe(
+    expect(healthStatus({ entries: [], agentInstalled: false, now: FRIDAY, reviewedOn: REVIEWED })).toBe(
       "Code health: the weekly notice agent isn't installed on this Mac. Offer to run `npm run health:notice-install`.\n",
     );
   });
-});
 
+  it("asks to review the practices when the last review is more than 90 days old", () => {
+    expect(healthStatus({ entries: [passed], agentInstalled: true, now: new Date("2027-03-04T16:00:00Z"), reviewedOn: REVIEWED })).toBe(`Code health: the Mac last checked on 2026-12-03, more than 8 days ago. See ~/Library/Logs/yogi-timer/notice_agent.err.log.
+Code health: dependencies on 3 Dec 2026, 12:00 CST: 3 behind, 0 vulnerabilities in what ships, 4 with the build tools.
+Code health: the practices in CODE_HEALTH.md were last reviewed on 2026-11-29, more than 90 days ago. Ask the user whether each is still worth it.
+`);
+  });
+});

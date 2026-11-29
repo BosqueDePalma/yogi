@@ -12,6 +12,9 @@ Blocked by: 32
 - **A smoke test in WebKit** (Playwright, Safari's engine): open the built app, start a Run, see it in History. The unit tests run in Node and never load the app, so the CSS order, the service worker and `main.js` mounting the controllers are unchecked; today the Simulator and [ticket 20](20-real-iphone-acceptance-test.md) cover them by hand. About 100 MB of browser in CI.
 - **knip,** for exports nothing imports inside files that are alive (ticket 32's rule only finds dead files), and for unused dependencies.
 
+- **The weight of what ships:** the build's size and the service worker's precache, in KB, on the code_health page, to see them grow. Noted on 2026-11-29 with `CODE_HEALTH.md`.
+- **Accessibility,** inside the WebKit smoke test once it exists, not as a tool of its own.
+
 ## Discarded, with the reason
 
 - **A coverage percentage:** it invites tests that raise the number, against `AGENTS.md`'s literal, readable tests.

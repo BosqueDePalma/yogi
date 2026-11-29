@@ -47,6 +47,8 @@ Every push to `main` publishes to GitHub Pages.
 
 The domain language is in [GLOSSARY.md](GLOSSARY.md), and the architecture decision is in [docs/adr](docs/adr/0001-static-home-screen-web-app.md).
 
+The checks that keep the code healthy, and why most of them are more than this small app needs, are in [CODE_HEALTH.md](CODE_HEALTH.md).
+
 ## License
 
 [zlib](LICENSE) © 2026 phau

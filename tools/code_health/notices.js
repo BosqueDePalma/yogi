@@ -4,6 +4,7 @@
 
 const DAY = 24 * 60 * 60 * 1000;
 const STALE = 8 * DAY; // a week, and a day for GitHub's delays
+const REVIEW = 90 * DAY; // how often CODE_HEALTH.md asks for its practices to be weighed again
 
 const entry = (now, result, run, notice) => ({
   checkedAt: now.toISOString(),
@@ -40,8 +41,9 @@ export function formatNotices(entries) {
 
 // `npm run health:status`: what a session hears first (a SessionStart hook prints it into the
 // agent's context, and AGENTS.md says to tell the user). The Mac's last weekly check, and what npm
-// said then; the install, when the agent is missing.
-export function healthStatus({ entries, agentInstalled, now }) {
+// said then; the install, when the agent is missing; and a review of the practices themselves
+// when CODE_HEALTH.md's "Last reviewed:" date is more than 90 days old.
+export function healthStatus({ entries, agentInstalled, now, reviewedOn }) {
   const last = entries.at(-1);
   const day = last?.checkedAt.slice(0, 10);
   const lines = [];
@@ -58,6 +60,9 @@ export function healthStatus({ entries, agentInstalled, now }) {
   const counts = last?.dependencies;
   if (counts) {
     lines.push(`dependencies on ${counts.checkedAt}: ${counts.behind} behind, ${counts.shipped} vulnerabilities in what ships, ${counts.all} with the build tools.`);
+  }
+  if (now - new Date(reviewedOn) > REVIEW) {
+    lines.push(`the practices in CODE_HEALTH.md were last reviewed on ${reviewedOn}, more than 90 days ago. Ask the user whether each is still worth it.`);
   }
   return lines.map((line) => `Code health: ${line}\n`).join("");
 }

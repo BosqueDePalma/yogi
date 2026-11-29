@@ -51,6 +51,8 @@ Nothing checks `export *` in an `index.js` (rule 5): watch for it in review. Rul
 
 ## Dependencies and the weekly check
 
+All the code-health checks, with what each catches and how to remove it: [CODE_HEALTH.md](../../CODE_HEALTH.md).
+
 Decided in [ticket 32](../../.scratch/yogi-timer/issues/32-code-health-checks.md).
 
 - **What ships:** the Pages workflow runs `npm audit --omit=dev --audit-level=high` before the build, and stops at a high vulnerability in what reaches the iPhone. The build tools' vulnerabilities, and what's behind (`npm outdated`), go to each run's summary and to the code_health page; `npm run health:deps` prints them. Updating is by hand.
