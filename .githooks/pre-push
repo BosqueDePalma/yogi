@@ -1,0 +1,9 @@
+#!/bin/sh
+# Before a push: the checks the Pages workflow runs, so a red main never leaves this Mac
+# (ticket 32). `npm install` turns this hook on (the "prepare" script). Never skip it with
+# --no-verify: fix what it says.
+echo "pre-push: npm run health && npm run build"
+if ! { npm run health --silent && npm run build --silent; }; then
+  echo "pre-push: stopped. Fix what failed above, then push again."
+  exit 1
+fi

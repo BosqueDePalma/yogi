@@ -18,6 +18,10 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 `src/` is folders by feature, each with a public API (`index.js`) imported as `@features/<name>`. Read `docs/agents/architecture.md` before adding or moving code; `npm run health` checks the rules (dependency-cruiser and `src/architecture.test.js`); `docs/agents/dependencies.md` says, in words, which feature uses which.
 
+## Pushing
+
+`git push` first runs `npm run health` and `npm run build` (`.githooks/pre-push`, turned on by `npm install`). Never skip it with `--no-verify`: when it fails, fix what it says.
+
 ## Tests
 
 - In `expect`, compare against a complete object or array literal (`toEqual({ ... })`) that shows the expected values as they are: names, hex codes, percentages, sizes.

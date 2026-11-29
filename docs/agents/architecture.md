@@ -36,7 +36,7 @@ Dependencies go one way: `timer`, `history` and `chime` → `lessons` → `langu
 8. **What changes together lives together:** code, tests and styles in the feature. Move something to `shared` only when a second feature needs it.
 9. **One way only:** `shared` imports no feature, and features never import each other in a cycle.
 
-Two checks share the rules, chosen in [ticket 31](../../.scratch/yogi-timer/issues/31-boundary-tools.md) after comparing dependency-cruiser, eslint-plugin-boundaries and the test. `npm run health` runs both, and the Pages workflow runs each before the build. Each failure says what to do.
+Two checks share the rules, chosen in [ticket 31](../../.scratch/yogi-timer/issues/31-boundary-tools.md) after comparing dependency-cruiser, eslint-plugin-boundaries and the test. `npm run health` runs both, `git push` runs it first (with the build, `.githooks/pre-push`), and the Pages workflow runs each before the build. Each failure says what to do.
 
 | Check | Command | Config | What it checks |
 |---|---|---|---|
