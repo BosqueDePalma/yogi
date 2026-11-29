@@ -1,5 +1,6 @@
-// The folder rules 5, 6 and 9 (docs/agents/architecture.md) in JS, checked by `npm run deps`.
-// src/architecture.test.js checks the rest. Chosen over eslint-plugin-boundaries in ticket 31.
+// The folder rules 5, 6 and 9 (docs/agents/architecture.md) in JS, and dead code (ticket 32),
+// checked by `npm run deps`. src/architecture.test.js checks the rest. Chosen over
+// eslint-plugin-boundaries in ticket 31.
 /** @type {import("dependency-cruiser").IConfiguration} */
 export default {
   forbidden: [
@@ -47,6 +48,14 @@ export default {
       scope: "folder",
       from: { path: "^src/features/" },
       to: { path: "^src/features/", circular: true },
+    },
+    {
+      name: "unreachable-from-main",
+      comment:
+        "Dead code: nothing imports this file, directly or through others, from main.js. Delete it, or import it where it's needed. (Not no-orphans: two dead files that import each other aren't orphans.)",
+      severity: "error",
+      from: { path: "^src/main\\.js$" },
+      to: { path: "^src/", pathNot: "\\.test\\.js$", reachable: false },
     },
     {
       name: "not-to-unresolvable",

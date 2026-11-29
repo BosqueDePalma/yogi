@@ -30,6 +30,8 @@ const theme = {
 
 export default {
   ...base,
+  // Without main.js every file looks unreachable: `npm run deps` checks that rule on all of src/.
+  forbidden: base.forbidden.filter(({ name }) => name !== "unreachable-from-main"),
   options: {
     ...base.options,
     includeOnly: "^src",

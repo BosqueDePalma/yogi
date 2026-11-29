@@ -40,7 +40,7 @@ Two checks share the rules, chosen in [ticket 31](../../.scratch/yogi-timer/issu
 
 | Check | Command | Config | What it checks |
 |---|---|---|---|
-| dependency-cruiser | `npm run deps` | `.dependency-cruiser.js` | 5, 6, `shared` → no feature, and no cycles between features (9), in JS, and imports that lead nowhere |
+| dependency-cruiser | `npm run deps` | `.dependency-cruiser.js` | 5, 6, `shared` → no feature, and no cycles between features (9), in JS, imports that lead nowhere, and dead code: every file but the tests reachable from `main.js` (a `.css` nothing imports goes unnoticed) |
 | `src/architecture.test.js` | `npm test` | | 2, 4, 7, every feature has an `index.js` (5), 5 and 6 in CSS (`@import`), and the order of the features in `main.js` (the cascade, below) |
 
 Nothing checks `export *` in an `index.js` (rule 5): watch for it in review. Rules 1, 3 and 8 are otherwise judgement: apply them when you add or move code. Files the system leaves, whose names start with a dot (`.DS_Store`), are not checked.
