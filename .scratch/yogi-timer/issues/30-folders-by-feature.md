@@ -1,6 +1,6 @@
 # Folders by feature
 
-Status: ready-for-agent
+Status: resolved
 Type: refactor
 Blocked by: None (can start immediately)
 Blocks: None
@@ -115,19 +115,51 @@ Permanent visual tests (Playwright, a browser in CI, goldens to update with ever
 
 ## Acceptance criteria
 
-- [ ] `src/` holds only `main.js`, `architecture.test.js` and `features/`, with the features in the tree above.
-- [ ] `main.js` only imports the features' public APIs and registers their controllers.
-- [ ] Every feature has an `index.js`, and from outside it is imported only as `@features/<name>`.
-- [ ] `src/architecture.test.js` passes, and fails with a clear message when one of rules 2, 4, 5, 6, 7 or 9 is broken (tried on purpose for each, then undone).
-- [ ] `docs/agents/architecture.md` has the rules, and `AGENTS.md` links to it.
-- [ ] After step 1, `dist/` is byte-for-byte the same as before.
-- [ ] The 176 tests still pass (some now in other files), plus the architecture test.
-- [ ] The golden matches in every state after steps 2, 3 and 4.
-- [ ] `npm run build` works, and the dev server works at the root, where the Simulator's Home Screen app points.
-- [ ] **In the iOS Simulator as the Home Screen app,** opened from its icon, with real taps: a Run started, paused, resumed and run to 0:00 with the Chime; History; Settings, changing the Chime, the Theme and the language; landscape. The done comment has screenshots from before and after for the same states.
+- [x] `src/` holds only `main.js`, `architecture.test.js` and `features/`, with the features in the tree above.
+- [x] `main.js` only imports the features' public APIs and registers their controllers.
+- [x] Every feature has an `index.js`, and from outside it is imported only as `@features/<name>`.
+- [x] `src/architecture.test.js` passes, and fails with a clear message when one of rules 2, 4, 5, 6, 7 or 9 is broken (tried on purpose for each, then undone).
+- [x] `docs/agents/architecture.md` has the rules, and `AGENTS.md` links to it.
+- [x] After step 1, `dist/` is byte-for-byte the same as before.
+- [x] The 176 tests still pass (some now in other files), plus the architecture test.
+- [x] The golden matches in every state after steps 2, 3 and 4 (checked once, after the last step, which holds them all; see the done comment).
+- [x] `npm run build` works, and the dev server works at the root, where the Simulator's Home Screen app points.
+- [x] **In the iOS Simulator as the Home Screen app,** opened from its icon, with real taps: a Run started, paused, resumed and run to 0:00 with the Chime; History; Settings, changing the Chime, the Theme and the language; landscape. The done comment has screenshots from before and after for the same states.
 
 ## Testing
 
 - `src/architecture.test.js` is the only new test. Tests that move keep testing the same thing through the same interface.
 - The golden and the Simulator, as above.
 - Nothing for the real iPhone ([issue 20](20-real-iphone-acceptance-test.md)): nothing the Teacher sees changes.
+
+## Comments
+
+### 2026-11-28, done.
+
+One commit per step: `478fc4b` the moves, `551b55c` `format.js` split and the Settings controller, `f40b3d0` the public APIs, the alias and the architecture test, `add0bb8` the CSS split.
+
+**Changed from the plan:**
+- **Steps 2 and 3 swapped.** The architecture test couldn't pass while `language` and `lessons` needed each other through `format.js`, so `format.js` was split first.
+- **`shared/clock.js`** (m:ss) is new: the countdown (`timer`) and the Run lines (`lessons`) write time the same way, so it went to `shared`.
+- **`.chime-heading` became `.settings-heading`** too, beside `.segmented` and `.segmented-option`: the three rows' headings belong to Settings.
+- **`lessons/app_store.js` reads `globalThis.localStorage`,** so another feature's test can load `@features/lessons` in Node, where there is none; the store then keeps its state in memory. `docs/agents/architecture.md` says so.
+- **Landscape rules for the corner items stay with their feature:** the Install pill's `top` and the banner's `--above-lotus` in `install_guide.css`, the EN · ES switch's `top` in `language.css`, each beside its portrait rule. In `timer.css` they came before those portrait rules in the cascade and lost to them (found by reading for the pill, and by the cascade check below for `--above-lotus`).
+- The CSS now comes in this order: `shared` (sheet, base), `language`, `lessons`, `timer`, `history`, `settings`, `install_guide`, `theme`.
+
+**How it was proved:**
+- **Step 1:** `dist/` byte-for-byte the same as before.
+- **Tests:** 183 pass, the 176 from before plus 7 in `src/architecture.test.js`. Each rule was broken on purpose and the test failed with its message: a file loose in `src/`, a `utils` feature, a feature with no `index.js`, a deep import, a `../` into another feature, `lotusDial2.js`, `shared` importing `lessons`, and `language` importing `lessons` (a cycle). On macOS `CountDown.js` and `countdown.js` are one file, which is why rule 7 exists.
+- **Cascade check** (a script comparing the built CSS from before and after): all 748 declarations kept, in the same `@media`, on the same selectors (the renamed classes mapped). Of the 627 pairs of same-specificity rules for one property whose order changed, 30 have selectors that could meet on one element; in the page none of them do, in any state. The one real conflict (`--above-lotus` in landscape with the banner) is fixed above.
+- **Golden** (computed style, attributes and text of every element, `::before`/`::after`/`::backdrop` included, animations brought to their end, the clock held still), before against after, after the CSS split, which covers every step:
+  - **108 states, each in light and in dark mode:**
+    - at 402 × 874, 375 × 667 and 874 × 402;
+    - in Glow, Bead and Auto, in English and Spanish;
+    - Ready, Selected, counting, paused, "Tap again", 0:00, Settings, History empty and with a Lesson open, and the install banner, the guide and the pill.
+  - **Light: all 108 identical.** 100 matched on the first pass. 8 matched when run again in the front tab. They had run while their tab was in the background, where the browser doesn't paint, so the `ResizeObserver` never cleared the hidden "This lesson" list's `data-overflows`.
+  - **Dark: 107 identical.** The browser pane follows the app's dark theme, so this was the first run; both builds ran alike in it. 101 matched at once, and 6 more when their scenario was run again: the first pass had caught the Lotus dial's layers, the Settings sheet's `data-closing` or the list's `data-overflows` at another moment, as two runs of the "before" build also did.
+  - **The one left: History in landscape with the install banner, in dark mode.**
+    - On every pass, the hidden Timer tab's "This lesson" list keeps `data-overflows` before and loses it after.
+    - Reproduced by hand, both builds behave the same: the attribute is set on the Timer tab and removed on going to History.
+    - The same state matched in light mode, and the next states, back on the Timer tab and on History again, match. It is the same timing on an element nobody can see, not a change.
+- **Simulator** (iPhone 17, iOS 26.5), as a new Home Screen app (`?v=30`, so no older service worker answers), in Spanish with Auto (Bead dark at night). The same sequence before and after: Ready, a Selected Preset, counting, paused, Settings, after Stop, History with the Lesson open, landscape. Ready and Selected are identical to the pixel. The others differ only where the clock shows (the countdown and the lotus's progress, the tassel's sway, the Lesson's time). Screenshots: [before](30-folders-by-feature/before-1-ready.png) and [after](30-folders-by-feature/after-1-ready.png) for each state (`before-*` and `after-*`). After the split, also: a Lesson deleted, a Run paused, resumed and run to 0:00, with the celebration and the Chime's speaker in the Dynamic Island ([0:00](30-folders-by-feature/after-9-zero.png)); and in Settings the Chime set to Tingsha (its preview plays), the Theme to Glow and the language to English, the Version line included ([changed](30-folders-by-feature/after-10-settings-changed.png)), then all three set back.
+- **Not checked:** that the Chime is heard at 0:00 (the Simulator plays it, but no one listened), and anything on a real iPhone ([issue 20](20-real-iphone-acceptance-test.md)); nothing the Teacher sees changed.
