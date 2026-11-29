@@ -58,6 +58,23 @@ function featureGraph() {
   return graph;
 }
 
+// What's wrong with one import, by rules 5 and 6, or null when nothing is.
+function wrongImport({ file, spec }) {
+  const own = featureOf(file);
+  const feature = spec.match(/^@features\/([^/]+)/)?.[1];
+  if (spec.startsWith(".")) {
+    const other = featureOf(posix.normalize(posix.join(posix.dirname(file), spec)));
+    if (!own) return `src/${file} imports "${spec}": main.js uses features only through @features/<name>`;
+    if (other !== own && file.endsWith(".css")) return `src/${file} imports "${spec}", inside another feature: a feature's CSS comes in with its own index.js; put the rule in the feature it styles`;
+    if (other !== own) return `src/${file} imports "${spec}", inside another feature: import it from @features/${other ?? "<name>"}`;
+  } else if (spec.startsWith("@features/")) {
+    if (spec !== `@features/${feature}`) return `src/${file} imports "${spec}": import @features/${feature}, its public API; anything it doesn't export is internal`;
+    if (feature === own) return `src/${file} imports "${spec}", its own feature: use a relative path, like ./${feature}.js`;
+    if (!features.includes(feature)) return `src/${file} imports "${spec}": there is no feature ${feature}`;
+  }
+  return null;
+}
+
 describe("the folders", () => {
   it("hold only main.js, this test and features/ at the root of src/ (rules 2, 3 and 4)", () => {
     const strays = list(SRC).filter((name) => !ROOT.includes(name));
@@ -89,24 +106,17 @@ describe("the folders", () => {
 });
 
 describe("the imports", () => {
-  it("reach another feature only through its public API, as @features/<name> (rules 5 and 6)", () => {
-    const wrong = [];
-    for (const { file, spec } of imports) {
-      const own = featureOf(file);
-      const feature = spec.match(/^@features\/([^/]+)/)?.[1];
-      if (spec.startsWith(".")) {
-        const target = posix.normalize(posix.join(posix.dirname(file), spec));
-        const other = featureOf(target);
-        if (!own) wrong.push(`src/${file} imports "${spec}": main.js uses features only through @features/<name>`);
-        else if (other !== own && file.endsWith(".css")) wrong.push(`src/${file} imports "${spec}", inside another feature: a feature's CSS comes in with its own index.js; put the rule in the feature it styles`);
-        else if (other !== own) wrong.push(`src/${file} imports "${spec}", inside another feature: import it from @features/${other ?? "<name>"}`);
-      } else if (spec.startsWith("@features/")) {
-        if (spec !== `@features/${feature}`) wrong.push(`src/${file} imports "${spec}": import @features/${feature}, its public API; anything it doesn't export is internal`);
-        else if (feature === own) wrong.push(`src/${file} imports "${spec}", its own feature: use a relative path, like ./${feature}.js`);
-        else if (!features.includes(feature)) wrong.push(`src/${file} imports "${spec}": there is no feature ${feature}`);
-      }
-    }
-    expect(wrong).toEqual([]);
+  // Ticket 31: dependency-cruiser (feature-public-api, main-public-api, feature-by-alias,
+  // own-feature-relative) and eslint-plugin-boundaries (boundaries/dependencies) check this in JS.
+  it.skip("reach another feature only through its public API, as @features/<name>, in JS (rules 5 and 6)", () => {
+    const js = imports.filter(({ file }) => file.endsWith(".js"));
+    expect(js.map(wrongImport).filter(Boolean)).toEqual([]);
+  });
+
+  // Neither tool reads CSS, so this one stays.
+  it("reach another feature only through its public API, in CSS (rules 5 and 6)", () => {
+    const css = imports.filter(({ file }) => file.endsWith(".css"));
+    expect(css.map(wrongImport).filter(Boolean)).toEqual([]);
   });
 
   // Each feature's index.js brings its CSS, so the order of these imports is the cascade's: the
@@ -127,12 +137,16 @@ describe("the imports", () => {
     ]);
   });
 
-  it("keep shared free of every feature (rule 9)", () => {
+  // Ticket 31: dependency-cruiser (shared-uses-no-feature) and eslint-plugin-boundaries
+  // (boundaries/dependencies) check this in JS. In CSS the test above already bars every
+  // import into another feature, so CSS can make neither this mistake nor a cycle.
+  it.skip("keep shared free of every feature (rule 9)", () => {
     const used = [...featureGraph().get("shared") ?? []];
     expect(used.map((name) => `features/shared imports @features/${name}: shared uses no feature; move what it needs into shared, or the code into ${name}`)).toEqual([]);
   });
 
-  it("go one way between features, with no cycle (rule 9)", () => {
+  // Ticket 31: dependency-cruiser (no-feature-cycles) checks this; eslint-plugin-boundaries can't.
+  it.skip("go one way between features, with no cycle (rule 9)", () => {
     const graph = featureGraph();
     const cycles = new Map(); // one entry per set of features in a cycle
     const visit = (name, path) => {
