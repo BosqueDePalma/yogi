@@ -49,7 +49,14 @@ Nothing checks `export *` in an `index.js` (rule 5): watch for it in review. Rul
 
 `npm run health:map` (in `tools/code_health/`) writes, from the imports as they are, [dependencies.md](dependencies.md): which feature uses which and what each file imports, in words. It also draws the map, by feature and by file, in `dist/code_health/index.html` (it needs Graphviz, `brew install graphviz`). The Pages workflow publishes the drawing at `…/yogi/code_health/`, out of the app's precache. Each box links to its code: on GitHub at the commit the map was drawn from when the workflow draws it, to your working copy when you do. `npm test` fails when `dependencies.md` no longer matches the imports: run `npm run health:map` and commit it with the change.
 
-## Adding code
+## Dependencies and the weekly check
+
+Decided in [ticket 32](../../.scratch/yogi-timer/issues/32-code-health-checks.md).
+
+- **What ships:** the Pages workflow runs `npm audit --omit=dev --audit-level=high` before the build, and stops at a high vulnerability in what reaches the iPhone. The build tools' vulnerabilities, and what's behind (`npm outdated`), go to each run's summary and to the code_health page; `npm run health:deps` prints them. Updating is by hand.
+- **On Thursdays at 15:00 UTC** the workflow runs again without a push, and doesn't publish: the build date is in `index.html`, so the Teacher's app would update for nothing. GitHub turns that schedule off after 60 days without a push; turn it back on in the repo's Actions tab.
+- **The Mac reads the result,** Thursdays at 12:00 (UTC−6): a launchd agent asks `gh` about the last weekly run, appends a line to `~/Library/Logs/yogi-timer/code_health.jsonl`, and opens a dialog when the run failed, when there was none in 8 days, or when `gh` couldn't answer. `npm run health:notices` lists the last 8 checks. `npm run health:notice-install` and `npm run health:notice-uninstall` add and remove the agent; it names this checkout and this Node binary, so install again after moving either.
+
 
 - **A file:** put it in the feature it serves. If another feature needs it, export it from that feature's `index.js`. If it serves no feature, or two features need it and neither owns it, it goes to `shared`.
 - **A feature:** a new folder with an `index.js`. Import it in `main.js` where its CSS should come, add it at the same place in the order `architecture.test.js` expects, and register its controller.
