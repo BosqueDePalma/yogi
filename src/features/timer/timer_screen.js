@@ -13,7 +13,8 @@
 //   { ring: true }        play the Chime (only on time; never for a Run noticed late)
 //   { unlockAudio: true } a Preset was selected or a Run started inside this tap, so audio can be unlocked
 import * as teaching from "../lessons/lessons.js";
-import { describeLesson, describeRuns, formatCountdown } from "../lessons/format.js";
+import { describeLesson, describeRuns } from "../lessons/lesson_text.js";
+import { formatCountdown } from "./countdown.js";
 import { ENGLISH } from "../language/language.js";
 
 const CONFIRM_MS = 3_000; // how long a Preset shows "Tap again"

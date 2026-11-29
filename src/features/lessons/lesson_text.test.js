@@ -1,20 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { formatCountdown, describeRun, describeRuns, describeLesson, describeVersion } from "./format.js";
+import { describeRun, describeRuns, describeLesson } from "./lesson_text.js";
 import { createText } from "../language/language.js";
-
-describe("the countdown", () => {
-  it("shows the full Preset when a Run starts", () => {
-    expect(formatCountdown(3 * 60_000)).toBe("3:00");
-    expect(formatCountdown(10 * 60_000)).toBe("10:00");
-  });
-
-  it("rounds part-seconds up, so it reads 0:01 until it really is zero", () => {
-    expect(formatCountdown(179_001)).toBe("3:00");
-    expect(formatCountdown(179_000)).toBe("2:59");
-    expect(formatCountdown(1)).toBe("0:01");
-    expect(formatCountdown(0)).toBe("0:00");
-  });
-});
 
 describe("a Run in the lesson list", () => {
   it("shows a Completed Run by its Preset", () => {
@@ -98,13 +84,5 @@ describe("in Spanish", () => {
     const at = Date.UTC(2026, 10, 21, 18, 0);
     const onEnglishPhone = createText("es", { phoneLocale: "en-US", timeZone: "UTC" });
     expect(describeLesson({ id: at, startedAt: at, runCount: 1, totalMs: 60_000 }, onEnglishPhone).date).toMatch(/sáb/);
-  });
-});
-
-describe("the version line", () => {
-  it("dates the build in the app's language, on its own calendar day", () => {
-    expect(describeVersion("2026-11-24", "304be28", createText("es", { phoneLocale: "es-MX", timeZone: "America/Mexico_City" }))).toBe("Versión 24 nov 2026 · 304be28");
-    expect(describeVersion("2026-11-24", "", createText("en", { phoneLocale: "en-GB" }))).toBe("Version 24 Nov 2026");
-    expect(describeVersion("%VITE_APP_BUILT%", "", createText("en"))).toBeNull();
   });
 });

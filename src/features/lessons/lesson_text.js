@@ -1,11 +1,7 @@
-// Text shown on screen. No DOM here, so it can be tested directly.
+// The text of Lessons and Runs, as both tabs show it. No DOM here, so it can be tested directly.
 import { ranMs, runDurationMs } from "./lessons.js";
 import { ENGLISH } from "../language/language.js";
-
-// m:ss, with part-seconds rounded up: a Run reads 0:01 until it really is zero.
-export function formatCountdown(ms) {
-  return clock(Math.ceil(ms / 1000));
-}
+import { clock } from "../shared/clock.js";
 
 // "3 min · completed" or "5 min · stopped 2:41" (the whole seconds it counted, pauses left out).
 // An Adjusted Run shows its own time: "1:30 · completed", or "2 min" when it is whole minutes.
@@ -34,20 +30,4 @@ export function describeLesson(summary, { t, locale, timeZone } = ENGLISH) {
     runs: t("runs", { n: summary.runCount }),
     total: minutes === 0 ? t("underAMinute") : t("minutes", { n: minutes }),
   };
-}
-
-function clock(totalSeconds) {
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return `${minutes}:${String(seconds).padStart(2, "0")}`;
-}
-
-// The version line: "Version 24 Nov 2026 · 304be28", from the build's date ("2026-11-24", a
-// calendar day, so read in UTC) and short commit (empty when not built from git). Null when
-// the build left no date (the dev server's placeholders).
-export function describeVersion(built, commit, { t, locale } = ENGLISH) {
-  const day = new Date(built);
-  if (Number.isNaN(day.getTime())) return null;
-  const date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(day);
-  return commit ? t("version", { date, commit }) : t("versionDateOnly", { date });
 }

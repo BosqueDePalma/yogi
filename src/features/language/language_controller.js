@@ -1,6 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
 import { appLanguage } from "./app_language.js";
-import { describeVersion } from "../lessons/format.js";
 
 // The language, on <body>: the EN · ES switch in the top-left corner of both tabs, the Language
 // row in Settings, and the page's fixed text. Elements name their text by key from
@@ -8,7 +7,7 @@ import { describeVersion } from "../lessons/format.js";
 // Text that changes as the app runs is drawn by its own controller, which listens to
 // app_language.js. The install guide's sheet keeps the phone's language (install_controller.js).
 export default class extends Controller {
-  static targets = ["option", "switch", "version"];
+  static targets = ["option", "switch"];
 
   connect() {
     this.unsubscribe = appLanguage.subscribe(() => this.render());
@@ -39,11 +38,6 @@ export default class extends Controller {
     for (const button of this.switchTargets) {
       button.dataset.language = language;
       button.setAttribute("aria-label", t("languageSwitch"));
-    }
-    if (this.hasVersionTarget) {
-      const { built, commit } = this.versionTarget.dataset;
-      const version = describeVersion(built, commit, appLanguage.text);
-      if (version) this.versionTarget.textContent = version;
     }
   }
 }
