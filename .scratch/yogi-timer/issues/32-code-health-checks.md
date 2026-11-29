@@ -40,13 +40,25 @@ Blocks: None
 
 ## Acceptance criteria
 
-- [ ] `npm run deps` fails on a planted dead file, and on two dead files that import each other.
-- [ ] `git push` runs health and build first, and stops when either fails; `npm install` turns the hook on.
-- [ ] `AGENTS.md` forbids `--no-verify`.
+- [x] `npm run deps` fails on a planted dead file, and on two dead files that import each other.
+- [x] `git push` runs health and build first, and stops when either fails; `npm install` turns the hook on.
+- [x] `AGENTS.md` forbids `--no-verify`.
 - [ ] The Pages workflow fails on a high vulnerability in a runtime dependency, uses actions on Node.js 24, and runs on Thursdays without deploying.
-- [ ] The code_health page shows Dependencies: outdated and audit.
-- [ ] `noticeFor` and `formatNotices` have literal tests: failed, passed, last run 9 days old, no runs.
+- [x] The code_health page shows Dependencies: outdated and audit.
+- [x] `noticeFor` and `formatNotices` have literal tests: failed, passed, last run 9 days old, no runs.
 - [ ] The launchd agent, once installed, logs a check and shows the dialog on a simulated failure; `npm run health:notices` lists it.
-- [ ] `docs/agents/architecture.md` covers the new checks and the 60 days.
+- [x] `docs/agents/architecture.md` covers the new checks and the 60 days.
 
 ## Comments
+
+### 2026-11-29: built, not pushed
+
+One commit per part, on `master`:
+- **Dead code:** `unreachable-from-main` in `.dependency-cruiser.js`. Three planted files (two importing each other, one alone) gave three errors. `tools/code_health/map_config.js` drops the rule, since the map leaves `main.js` out.
+- **Pre-push:** `.githooks/pre-push`, turned on by `"prepare"`. Pushing to a local bare repo with a failing test planted: stopped, with Vitest's output; without it: pushed. About 4 s.
+- **Workflow:** `npm audit --omit=dev --audit-level=high` before the checks; `checkout@v7`, `setup-node@v7`, `upload-pages-artifact@v5`, `deploy-pages@v5` (each on Node.js 24, checked in its `action.yml`), which ends the warning noted in ticket 31; `schedule` Thursdays at 15:00 UTC, skipping the map, the upload and the deploy; `npm run health:deps` into the run's summary. Not run on GitHub yet.
+- **Dependencies:** `dependencies_report.js` (pure, literal tests) and `npm_checks.js` (runs npm). The page shows it after the words by file: today 3 behind (typescript 7, vite, vitest), 0 vulnerabilities in what ships, 4 moderate with the build tools.
+- **The notice:** `notices.js` (pure: `noticeFor`, `noticeForError`, `formatNotices`, literal tests), `notice_log.js`, `weekly_notice.js`, `print_notices.js`, `notice_agent.js`. Run with a fake `gh` and a fake `osascript` in a scratch `HOME`: success logs without a dialog; failure and a `gh` without a session log and call the dialog with the notice and the run's link. Both dialog variants compile (`osacompile`), and the plist passes `plutil -lint`. Its `node` is asdf's binary, so a Node upgrade means installing again.
+
+Left: the push (and the first push and Thursday runs on GitHub), and installing the agent on the Mac.
+
