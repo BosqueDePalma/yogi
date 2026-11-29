@@ -1,13 +1,13 @@
 # Architecture: folders by feature
 
-Where code goes in `src/`, and the rules for it. `src/architecture.test.js` checks most of them on every `npm test`. Decided in [ticket 30](../../.scratch/yogi-timer/issues/30-folders-by-feature.md).
+Where code goes in `src/`, and the rules for it. `npm run check` checks most of them: ESLint with boundaries, dependency-cruiser and `src/architecture.test.js`. Decided in [ticket 30](../../.scratch/yogi-timer/issues/30-folders-by-feature.md).
 
 ## Where things live
 
 ```
 src/
 ├── main.js               the only entry point: registers each feature's controllers, nothing else
-├── architecture.test.js  checks the rules below
+├── architecture.test.js  checks the rules below that the tools don't
 └── features/
     ├── lessons/          Lessons and Runs: their rules, the Lesson Gap, what's saved, their text
     ├── timer/            the Timer tab: Presets, Selected Preset, Adjust, Pause, Replace, the Lotus dial
@@ -36,7 +36,15 @@ Dependencies go one way: `timer`, `history` and `chime` → `lessons` → `langu
 8. **What changes together lives together:** code, tests and styles in the feature. Move something to `shared` only when a second feature needs it.
 9. **One way only:** `shared` imports no feature, and features never import each other in a cycle.
 
-`src/architecture.test.js` checks rules 2, 4, 5, 6, 7 and 9, in JS and in CSS (`@import`), and the order of the features in `main.js` (the cascade, below). Each failure says what to do. Rules 1, 3 and 8 are otherwise judgement: apply them when you add or move code. Files the system leaves, whose names start with a dot (`.DS_Store`), are not checked.
+Three checks share the rules, while [ticket 31](../../.scratch/yogi-timer/issues/31-boundary-tools.md) tries two tools against the test. `npm run check` runs all three, and the Pages workflow runs each before the build. Each failure says what to do.
+
+| Check | Command | Config | What it checks |
+|---|---|---|---|
+| eslint-plugin-boundaries | `npm run lint` | `eslint.config.js` | 5, 6 and `shared` → no feature (9), in JS |
+| dependency-cruiser | `npm run deps` | `.dependency-cruiser.js` | 5, 6, `shared` → no feature, and no cycles between features (9), in JS |
+| `src/architecture.test.js` | `npm test` | | 2, 4, 7, every feature has an `index.js` (5), 5 and 6 in CSS (`@import`), and the order of the features in `main.js` (the cascade, below) |
+
+The test still holds its own checks of 5, 6 and 9 in JS, as `it.skip`, each with a comment naming the tool that covers it. Rules 1, 3 and 8 are otherwise judgement: apply them when you add or move code. Files the system leaves, whose names start with a dot (`.DS_Store`), are not checked.
 
 ## Adding code
 
