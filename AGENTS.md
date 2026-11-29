@@ -18,6 +18,10 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 `src/` is folders by feature, each with a public API (`index.js`) imported as `@features/<name>`. Read `docs/agents/architecture.md` before adding or moving code; `npm run health` checks the rules (dependency-cruiser and `src/architecture.test.js`); `docs/agents/dependencies.md` says, in words, which feature uses which.
 
+## Code health at the start of a session
+
+A SessionStart hook (`.claude/settings.json`) runs `npm run health:status`, whose `Code health:` lines open each session. Before anything else, tell the user any line that isn't a passed check: a failed or missing weekly check, the Mac not checking, dependencies behind or vulnerable, or the weekly agent not installed (offer `npm run health:notice-install`, and run it only on their yes).
+
 ## Pushing
 
 `git push` first runs `npm run health` and `npm run build` (`.githooks/pre-push`, turned on by `npm install`). Never skip it with `--no-verify`: when it fails, fix what it says.

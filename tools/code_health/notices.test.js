@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatNotices, noticeFor, noticeForError } from "./notices.js";
+import { formatNotices, healthStatus, noticeFor, noticeForError } from "./notices.js";
 
 // Thursday 2026-12-03, at noon in UTC−6: when the Mac looks.
 const NOON = new Date("2026-12-03T18:00:00Z");
@@ -95,3 +95,44 @@ describe("npm run health:notices", () => {
     expect(formatNotices([])).toBe("No checks yet. Is the agent installed? npm run health:notice-install\n");
   });
 });
+
+describe("npm run health:status, at the start of each session", () => {
+  const DEPENDENCIES = { checkedAt: "3 Dec 2026, 18:00 UTC", behind: 3, shipped: 0, all: 4 };
+  const passed = { checkedAt: "2026-12-03T18:00:00.000Z", result: "success", run: null, notice: null, dependencies: DEPENDENCIES };
+  const FRIDAY = new Date("2026-12-04T16:00:00Z");
+
+  it("says the weekly check passed, and what npm said", () => {
+    expect(healthStatus({ entries: [passed], agentInstalled: true, now: FRIDAY })).toBe(`Code health: the weekly check passed on 2026-12-03.
+Code health: dependencies on 3 Dec 2026, 18:00 UTC: 3 behind, 0 vulnerabilities in what ships, 4 with the build tools.
+`);
+  });
+
+  it("brings up a failed check, with its link", () => {
+    const failed = {
+      ...passed,
+      result: "failure",
+      run: { id: 4242, url: "https://github.com/BosqueDePalma/yogi/actions/runs/4242", createdAt: "2026-12-03T15:04:11Z" },
+      notice: "The weekly check ended in failure: open the run to see which step.",
+    };
+    expect(healthStatus({ entries: [passed, failed], agentInstalled: true, now: FRIDAY })).toBe(`Code health: the weekly check of 2026-12-03 needs a look: The weekly check ended in failure: open the run to see which step. https://github.com/BosqueDePalma/yogi/actions/runs/4242
+Code health: dependencies on 3 Dec 2026, 18:00 UTC: 3 behind, 0 vulnerabilities in what ships, 4 with the build tools.
+`);
+  });
+
+  it("says when the Mac stopped checking", () => {
+    expect(healthStatus({ entries: [passed], agentInstalled: true, now: new Date("2026-12-14T16:00:00Z") })).toBe(`Code health: the Mac last checked on 2026-12-03, more than 8 days ago. See ~/Library/Logs/yogi-timer/notice_agent.err.log.
+Code health: dependencies on 3 Dec 2026, 18:00 UTC: 3 behind, 0 vulnerabilities in what ships, 4 with the build tools.
+`);
+  });
+
+  it("says when nothing has been checked yet", () => {
+    expect(healthStatus({ entries: [], agentInstalled: true, now: FRIDAY })).toBe("Code health: no weekly check logged yet; the agent runs on Thursdays at 12:00.\n");
+  });
+
+  it("asks to install the agent when it isn't", () => {
+    expect(healthStatus({ entries: [], agentInstalled: false, now: FRIDAY })).toBe(
+      "Code health: the weekly notice agent isn't installed on this Mac. Offer to run `npm run health:notice-install`.\n",
+    );
+  });
+});
+

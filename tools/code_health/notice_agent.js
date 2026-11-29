@@ -52,3 +52,5 @@ export function uninstall() {
   if (existsSync(PLIST)) rmSync(PLIST);
   console.log(`Removed ${PLIST}. The log stays in ${LOG_DIR}.`);
 }
+
+export const agentInstalled = () => existsSync(PLIST);

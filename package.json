@@ -16,6 +16,7 @@
     "health:map": "node tools/code_health/write_map.js",
     "health:deps": "node tools/code_health/print_dependencies.js",
     "health:notices": "node tools/code_health/print_notices.js",
+    "health:status": "node tools/code_health/print_status.js",
     "health:notice-install": "node -e \"import('./tools/code_health/notice_agent.js').then((agent) => agent.install())\"",
     "health:notice-uninstall": "node -e \"import('./tools/code_health/notice_agent.js').then((agent) => agent.uninstall())\"",
     "prepare": "git config core.hooksPath .githooks",

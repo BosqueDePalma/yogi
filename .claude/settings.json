@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && npm run --silent health:status 2>/dev/null || true",
+            "timeout": 10,
+            "statusMessage": "Reading code health"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -37,3 +37,27 @@ export function formatNotices(entries) {
     .map(({ checkedAt, result, run, notice }) => [checkedAt.slice(0, 10), result.padEnd(9), notice, run?.url].filter(Boolean).join("  ").trimEnd());
   return `${lines.join("\n")}\n`;
 }
+
+// `npm run health:status`: what a session hears first (a SessionStart hook prints it into the
+// agent's context, and AGENTS.md says to tell the user). The Mac's last weekly check, and what npm
+// said then; the install, when the agent is missing.
+export function healthStatus({ entries, agentInstalled, now }) {
+  const last = entries.at(-1);
+  const day = last?.checkedAt.slice(0, 10);
+  const lines = [];
+  if (!agentInstalled) lines.push("the weekly notice agent isn't installed on this Mac. Offer to run `npm run health:notice-install`.");
+  if (!last) {
+    if (agentInstalled) lines.push("no weekly check logged yet; the agent runs on Thursdays at 12:00.");
+  } else if (now - new Date(last.checkedAt) > STALE) {
+    lines.push(`the Mac last checked on ${day}, more than 8 days ago. See ~/Library/Logs/yogi-timer/notice_agent.err.log.`);
+  } else if (last.notice) {
+    lines.push(`the weekly check of ${day} needs a look: ${[last.notice, last.run?.url].filter(Boolean).join(" ")}`);
+  } else {
+    lines.push(`the weekly check passed on ${day}.`);
+  }
+  const counts = last?.dependencies;
+  if (counts) {
+    lines.push(`dependencies on ${counts.checkedAt}: ${counts.behind} behind, ${counts.shipped} vulnerabilities in what ships, ${counts.all} with the build tools.`);
+  }
+  return lines.map((line) => `Code health: ${line}\n`).join("");
+}
