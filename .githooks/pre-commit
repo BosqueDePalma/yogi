@@ -1,0 +1,6 @@
+#!/bin/sh
+# Keeps docs/agents/dependencies.md in step with the imports: writes it again from the code and
+# adds it to this commit (ticket 32). It's derived from the code, so there's nothing to decide.
+# It reads the working copy, not only what's staged.
+npm run --silent health:words || exit 1
+git add docs/agents/dependencies.md

@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "deps": "depcruise src --output-type err-long",
     "health": "npm run deps && npm test",
+    "health:words": "node tools/code_health/write_words.js",
     "health:map": "node tools/code_health/write_map.js",
     "health:deps": "node tools/code_health/print_dependencies.js",
     "health:notices": "node tools/code_health/print_notices.js",
