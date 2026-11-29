@@ -62,3 +62,12 @@ One commit per part, on `master`:
 
 Left: the push (and the first push and Thursday runs on GitHub), and installing the agent on the Mac.
 
+
+### 2026-11-29: inside the development workflow, nothing to remember
+
+Asked: code health should run while we work, without a manual trigger. Decided in the same session:
+- **The date:** the code_health page ("Drawn from … on 29 Nov 2026, 23:24 UTC") and the run's summary ("Asked npm on …") say when they were made, from the clock at that moment.
+- **Each commit** writes `docs/agents/dependencies.md` again and adds it (`.githooks/pre-commit`, `npm run health:words`, no Graphviz). Tried with a new import staged: the hook added the regenerated file to the commit.
+- **Each Claude Code session** opens with `npm run health:status` (a SessionStart hook in `.claude/settings.json`, 0.15 s, local only): the last weekly check, whether the Mac stopped checking, what npm said, and whether the agent is installed. `AGENTS.md` says to tell the user first. `healthStatus` has literal tests. The hook can only fire in a new session.
+- **The agent isn't installed by `npm install`:** the status line reminds each session until it is, and the install runs only on the user's yes.
+- **The weekly agent also logs npm's counts** (behind, vulnerable in what ships, with the build tools). In launchd its `PATH` starts with the Node binary's folder, where npm lives (asdf's shims aren't on launchd's `PATH`). Tried in a scratch `HOME`: `"dependencies":{"behind":3,"shipped":0,"all":4}`.
