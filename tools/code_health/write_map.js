@@ -8,10 +8,26 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { cruise, cruiseModules, pageOfFiles, ROOT } from "./cruise.js";
-import { describeFeatures, describeFiles, HTML, markdown } from "./dependency_map.js";
+import { describeFeatures, describeFiles, HTML, markdown, roles } from "./dependency_map.js";
 
 const modules = cruiseModules();
 writeFileSync(join(ROOT, "docs/agents/dependencies.md"), markdown(modules));
+
+// How the drawing marks a feature's role: islands get a dashed border, bases a thick one. The
+// fill stays the feature's own colour, so a feature looks the same in both views.
+const MARKS = {
+  island: { border: 'style="rounded,filled,dashed" penwidth="1.6" color="#444444"', cluster: 'style="rounded,dashed" penwidth="1.6"' },
+  base: { border: 'penwidth="2.6" color="#333333"', cluster: 'penwidth="2.6"' },
+};
+const marked = Object.entries(roles(modules)).filter(([, role]) => MARKS[role]);
+
+// By feature, each feature is a node: its border, and its role under its name.
+const markFeatures = (dot) =>
+  dot.replace(/}\s*$/, `${marked.map(([name, role]) => `  "src/features/${name}" [${MARKS[role].border} label=<${name}<br/><font point-size="9">${role}</font>>]`).join("\n")}\n}\n`);
+
+// By file, each feature is a box around its files: the same border, and its role after its name.
+const markFiles = (dot) =>
+  marked.reduce((text, [name, role]) => text.replaceAll(`subgraph "cluster_src/features/${name}" {label="${name}"`, `subgraph "cluster_src/features/${name}" {${MARKS[role].cluster} label="${name} (${role})"`), dot);
 
 const svg = (dot) => execFileSync("dot", ["-Tsvg"], { input: dot, encoding: "utf8" });
 const inline = (text) => text.slice(text.indexOf("<svg"));
@@ -26,9 +42,9 @@ const STYLE = `<style>
 const byFeature = `<div class="read">
 <h1>Yogi Timer: dependencies</h1>
 <p>Written by <code>npm run health:map</code> from the code, without <code>main.js</code> (it imports every feature), tests and CSS.</p>
-<p class="how"><b>How to read it:</b> an arrow <b>A → B</b> means A imports B. When B changes, A may notice; when A changes, B doesn't. Blue arrows go between features, always into an <code>index.js</code>; grey ones stay inside a feature.</p>
+<p class="how"><b>How to read it:</b> an arrow <b>A → B</b> means A imports B. When B changes, A may notice; when A changes, B doesn't. Blue arrows go between features, always into an <code>index.js</code>; grey ones stay inside a feature. A dashed border marks an <b>island</b>, a feature that uses none and none uses; a thick one, a <b>base</b>, used by others and using none.</p>
 <h2>By feature</h2></div>
-${inline(svg(cruise("archi")))}
+${inline(svg(markFeatures(cruise("archi"))))}
 <div class="read"><ul>${describeFeatures(modules, HTML).map((s) => `<li>${s}</li>`).join("")}</ul>
 <h2>By file</h2><p>Hover over a file to see only its arrows.</p></div>`;
 
@@ -36,7 +52,7 @@ const byFile = `<div class="read"><h2>By file, in words</h2>${describeFiles(modu
   .map(({ feature, sentences }) => `<h3>${feature}</h3><ul>${sentences.map((s) => `<li>${s}</li>`).join("")}</ul>`)
   .join("")}</div>`;
 
-const page = pageOfFiles(svg(cruise("dot")))
+const page = pageOfFiles(svg(markFiles(cruise("dot"))))
   .replace(/<title>.*?<\/title>/, "<title>Yogi Timer: dependencies</title>")
   .replace("</head>", `${STYLE}</head>`)
   .replace(/(<body[^>]*>)/, `$1${byFeature}`)

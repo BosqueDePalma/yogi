@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { cruiseModules, ROOT } from "./cruise.js";
-import { describeFeatures, describeFiles, markdown, MARKDOWN } from "./dependency_map.js";
+import { describeFeatures, describeFiles, markdown, MARKDOWN, roles } from "./dependency_map.js";
 
 // A small src/: timer uses lessons, lessons uses shared, theme is on its own.
 const imports = (source, ...resolved) => ({ source, dependencies: resolved.map((path) => ({ resolved: path })) });
@@ -18,6 +18,10 @@ const MODULES = [
 ];
 
 describe("the dependency map in words", () => {
+  it("gives each feature its role, in the order the map reads", () => {
+    expect(roles(MODULES)).toEqual({ timer: "top", lessons: "middle", theme: "island", shared: "base" });
+  });
+
   it("says what each feature uses and who uses it, from the features no one uses to the base", () => {
     expect(describeFeatures(MODULES, MARKDOWN)).toEqual([
       "**timer** uses **lessons** (lessons from `timer_controller.js`). No feature uses it, only `main.js`.",

@@ -4,6 +4,7 @@
 //
 //   describeFeatures(modules, style)  one sentence per feature, in the order the map reads
 //   describeFiles(modules, style)     [{ feature, sentences }], one sentence per file
+//   roles(modules)                    { feature: "top" | "middle" | "island" | "base" }
 //   markdown(modules)                 docs/agents/dependencies.md
 //
 // `style` says how to mark a feature's name and a file's name: MARKDOWN or HTML.
@@ -14,6 +15,10 @@ export const HTML = { feature: (name) => `<b>${name}</b>`, file: (name) => `<cod
 const featureOf = (path) => path.match(/^src\/features\/([^/]+)\//)?.[1];
 const fileOf = (path) => path.split("/").at(-1);
 const list = (items) => (items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
+
+// A feature's role, in the order the map reads, left to right: "top" uses others and no other
+// uses it, "middle" both, "island" neither, and "base" is used and uses none.
+const ROLES = ["top", "middle", "island", "base"];
 
 // Which features each feature uses, and from which of its files.
 function featureGraph(modules) {
@@ -27,11 +32,15 @@ function featureGraph(modules) {
     }
   }
   const usedBy = (name) => features.filter((other) => uses.get(other).has(name));
-  // The order the map reads, left to right: features no other uses, then those in the middle,
-  // the islands, and last the base, which uses none.
-  const role = (name) => (uses.get(name).size ? (usedBy(name).length ? 1 : 0) : usedBy(name).length ? 3 : 2);
-  const ordered = [...features].sort((a, b) => role(a) - role(b) || a.localeCompare(b));
-  return { ordered, uses, usedBy };
+  const role = (name) => (uses.get(name).size ? (usedBy(name).length ? "middle" : "top") : usedBy(name).length ? "base" : "island");
+  const ordered = [...features].sort((a, b) => ROLES.indexOf(role(a)) - ROLES.indexOf(role(b)) || a.localeCompare(b));
+  return { ordered, uses, usedBy, role };
+}
+
+// Each feature's role, as { timer: "top", …, shared: "base" }, in the order the map reads.
+export function roles(modules) {
+  const { ordered, role } = featureGraph(modules);
+  return Object.fromEntries(ordered.map((name) => [name, role(name)]));
 }
 
 export function describeFeatures(modules, style) {
