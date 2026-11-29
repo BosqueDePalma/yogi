@@ -1,14 +1,14 @@
 import { Controller } from "@hotwired/stimulus";
-import { lookAt, nextChangeAt } from "../theme_clock.js";
+import { lookAt, nextChangeAt } from "./theme_clock.js";
 
-// The Theme selector in Settings: Auto (the default), Glow (base.css) or Bead (themes.css).
+// The Theme selector in Settings: Auto (the default), Glow (base.css) or Bead (theme.css).
 // Glow and Bead follow the phone's light or dark mode. Auto rotates through the four looks by
 // the clock (theme_clock.js) and sets the mode itself, whatever the phone's.
 //
 // Sets <html data-theme="bead"> (none for Glow) and, with Auto, <html data-mode>; keeps the
 // status bar colour in step; and remembers the choice on this phone. The head script in
 // index.html does the same before the page draws; keep it in step with KEY, the choices and
-// the look. The colours ease across in CSS (themes.css), at 6:30 too. While the Settings
+// the look. The colours ease across in CSS (theme.css), at 6:30 too. While the Settings
 // sheet (a modal <dialog>) is open, iOS keeps the status bar colour it had when the sheet
 // opened; it catches up when the sheet closes.
 const KEY = "yogi-timer.theme";

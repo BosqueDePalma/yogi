@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
-import { createInstallGuide } from "../install_guide.js";
+import { createInstallGuide } from "./install_guide.js";
 
 const COPIED_MS = 2000;
 
@@ -7,7 +7,7 @@ const COPIED_MS = 2000;
 // Install pill left once it's hidden, and what the guide's sheet shows. The rules live in
 // install_guide.js. This controller sits on <body>. It marks <html data-install="banner|pill">
 // for base.css, and marks the sheet with the steps to show and its language; the sheet itself
-// opens and closes with the `guide` controller (src/sheet/).
+// opens and closes with the `guide` controller (src/features/shared/).
 export default class extends Controller {
   static targets = ["sheet", "pill"];
 

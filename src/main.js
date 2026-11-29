@@ -1,15 +1,15 @@
-import "./sheet/sheet.css";
-import "./styles/base.css";
-import "./styles/themes.css";
+import "./features/shared/sheet.css";
+import "./features/shared/base.css";
+import "./features/theme/theme.css";
 import { Application } from "@hotwired/stimulus";
-import ChimeController from "./controllers/chime_controller.js";
-import HistoryController from "./controllers/history_controller.js";
-import LanguageController from "./controllers/language_controller.js";
-import InstallController from "./controllers/install_controller.js";
-import SheetController from "./sheet/sheet_controller.js";
-import TabsController from "./controllers/tabs_controller.js";
-import ThemeController from "./controllers/theme_controller.js";
-import TimerController from "./controllers/timer_controller.js";
+import ChimeController from "./features/chime/chime_controller.js";
+import HistoryController from "./features/history/history_controller.js";
+import LanguageController from "./features/language/language_controller.js";
+import InstallController from "./features/install_guide/install_controller.js";
+import SheetController from "./features/shared/sheet_controller.js";
+import TabsController from "./features/shared/tabs_controller.js";
+import ThemeController from "./features/theme/theme_controller.js";
+import TimerController from "./features/timer/timer_controller.js";
 
 const application = Application.start();
 application.register("language", LanguageController);

@@ -2,9 +2,9 @@
 // start time, Run count, total and Run lines, ready to draw, in the language `view(text)`
 // is given (createText() in language.js), dates included.
 // A Lesson's id is a string here, both in the view and in deleteLesson().
-import { deleteLesson as withoutLesson, lessonSummaries } from "./domain/teaching.js";
-import { describeLesson, describeRuns } from "./format.js";
-import { ENGLISH } from "./language.js";
+import { deleteLesson as withoutLesson, lessonSummaries } from "../lessons/lessons.js";
+import { describeLesson, describeRuns } from "../lessons/format.js";
+import { ENGLISH } from "../language/language.js";
 
 export function createHistoryScreen(store) {
   function view(text = ENGLISH) {

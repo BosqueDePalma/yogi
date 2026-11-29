@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
-import { appLanguage } from "../app_language.js";
-import { describeVersion } from "../format.js";
+import { appLanguage } from "./app_language.js";
+import { describeVersion } from "../lessons/format.js";
 
 // The language, on <body>: the EN · ES switch in the top-left corner of both tabs, the Language
 // row in Settings, and the page's fixed text. Elements name their text by key from

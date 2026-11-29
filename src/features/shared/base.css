@@ -48,7 +48,7 @@
   --row-gap: 15px; /* between the Timer tab's rows, the install banner's included */
   --install-banner-height: 56px;
 
-  /* The Settings sheet (src/sheet/sheet.css) in the app's colours. */
+  /* The Settings sheet (sheet.css) in the app's colours. */
   --sheet-bg: var(--surface);
   --sheet-text: var(--text);
   --sheet-action: var(--text);

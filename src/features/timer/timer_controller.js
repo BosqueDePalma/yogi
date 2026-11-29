@@ -1,8 +1,8 @@
 import { Controller } from "@hotwired/stimulus";
-import { appLanguage } from "../app_language.js";
-import { store } from "../app_store.js";
-import { createLotusDial } from "../lotus_dial.js";
-import { createTimerScreen } from "../timer_screen.js";
+import { appLanguage } from "../language/app_language.js";
+import { store } from "../lessons/app_store.js";
+import { createLotusDial } from "./lotus_dial.js";
+import { createTimerScreen } from "./timer_screen.js";
 
 const TICK_MS = 250;
 const REPEAT_AFTER_MS = 500; // − or + held this long starts repeating

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createStore } from "./store.js";
 import { saveState } from "./storage.js";
-import { fakeStorage } from "./testing/fake_storage.js";
+import { fakeStorage } from "../shared/fake_storage.js";
 
 const empty = { lessons: [], activeRun: null };
 const run = { preset: 3, startedAt: 1_000, endedAt: 181_000, outcome: "completed" };

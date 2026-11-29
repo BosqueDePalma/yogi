@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatCountdown, describeRun, describeRuns, describeLesson, describeVersion } from "./format.js";
-import { createText } from "./language.js";
+import { createText } from "../language/language.js";
 
 describe("the countdown", () => {
   it("shows the full Preset when a Run starts", () => {

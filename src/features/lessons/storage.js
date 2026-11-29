@@ -1,4 +1,4 @@
-// Saves the Teacher's state ({ lessons, activeRun } from domain/teaching.js) as one
+// Saves the Teacher's state ({ lessons, activeRun } from lessons.js) as one
 // JSON document. `storage` is localStorage in the app and a fake in tests.
 // Nothing here throws: storage can be full, blocked or hold damaged data.
 

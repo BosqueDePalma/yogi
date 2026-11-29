@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus";
-import { appLanguage } from "../app_language.js";
-import { store } from "../app_store.js";
-import { createHistoryScreen } from "../history_screen.js";
+import { appLanguage } from "../language/app_language.js";
+import { store } from "../lessons/app_store.js";
+import { createHistoryScreen } from "./history_screen.js";
 
 // The History tab. The rows come from history_screen.js; this controller draws them and
 // asks with the phone's own dialog before a Lesson is deleted.

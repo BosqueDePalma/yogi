@@ -2,7 +2,7 @@
 // No DOM and no Web Audio here, so it can be tested.
 //
 //   storage    localStorage or a stand-in; the choice is kept under its own key, apart from History
-//   player     { play(name) → stop, unlock() }: audio/player.js in the app, a fake in tests
+//   player     { play(name) → stop, unlock() }: player.js in the app, a fake in tests
 //   isRunning  () → whether a Run is going (a class is going, so no preview)
 //
 // iOS only lets a page make sound once audio has been unlocked inside a tap, so

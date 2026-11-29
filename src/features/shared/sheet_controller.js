@@ -7,9 +7,9 @@ const MAX_CLOSE_MS = 600; // the slide down is 0.3 s; past this it closes regard
 // dialog gives the top layer, the backdrop, focus kept inside, Escape and the dialog role;
 // this adds swipe down to close, a tap on the backdrop to close, and the slide up and down.
 //
-// To use it in another app (it needs only Stimulus, this folder, and sheet.css):
+// To use it in another app (it needs only Stimulus, this file, swipe.js and sheet.css):
 //
-//   import "./sheet/sheet.css";
+//   import "./sheet.css";
 //   application.register("sheet", SheetController);
 //
 //   <body data-controller="sheet">        any element holding the buttons and the dialog

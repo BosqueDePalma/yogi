@@ -2,7 +2,7 @@ import { execSync } from "node:child_process";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
-// The light background colour, kept in step with src/styles/base.css.
+// The light background colour, kept in step with src/features/shared/base.css.
 const BACKGROUND = "#f4f7fe";
 
 // The version line in Settings, e.g. "24 Nov 2026 · 304be28": the build date means something

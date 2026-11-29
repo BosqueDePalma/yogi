@@ -14,7 +14,7 @@ import {
   deleteLesson,
   runDurationMs,
   adjust,
-} from "./teaching.js";
+} from "./lessons.js";
 
 const MIN = 60_000;
 // Times in ms; hours past midnight on 21 Nov 2026 (UTC), so h = 24 is the next midnight.
