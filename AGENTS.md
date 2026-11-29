@@ -16,7 +16,7 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 ### Architecture
 
-`src/` is folders by feature, each with a public API (`index.js`) imported as `@features/<name>`. Read `docs/agents/architecture.md` before adding or moving code; `npm run check` checks the rules (ESLint with boundaries, dependency-cruiser and `src/architecture.test.js`).
+`src/` is folders by feature, each with a public API (`index.js`) imported as `@features/<name>`. Read `docs/agents/architecture.md` before adding or moving code; `npm run health` checks the rules (ESLint with boundaries, dependency-cruiser and `src/architecture.test.js`); `docs/agents/dependencies.md` says, in words, which feature uses which.
 
 ## Tests
 

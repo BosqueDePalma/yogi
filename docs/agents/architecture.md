@@ -1,6 +1,6 @@
 # Architecture: folders by feature
 
-Where code goes in `src/`, and the rules for it. `npm run check` checks most of them: ESLint with boundaries, dependency-cruiser and `src/architecture.test.js`. Decided in [ticket 30](../../.scratch/yogi-timer/issues/30-folders-by-feature.md).
+Where code goes in `src/`, and the rules for it. `npm run health` checks most of them: ESLint with boundaries, dependency-cruiser and `src/architecture.test.js`. Decided in [ticket 30](../../.scratch/yogi-timer/issues/30-folders-by-feature.md).
 
 ## Where things live
 
@@ -36,7 +36,7 @@ Dependencies go one way: `timer`, `history` and `chime` → `lessons` → `langu
 8. **What changes together lives together:** code, tests and styles in the feature. Move something to `shared` only when a second feature needs it.
 9. **One way only:** `shared` imports no feature, and features never import each other in a cycle.
 
-Three checks share the rules, while [ticket 31](../../.scratch/yogi-timer/issues/31-boundary-tools.md) tries two tools against the test. `npm run check` runs all three, and the Pages workflow runs each before the build. Each failure says what to do.
+Three checks share the rules, while [ticket 31](../../.scratch/yogi-timer/issues/31-boundary-tools.md) tries two tools against the test. `npm run health` runs all three, and the Pages workflow runs each before the build. Each failure says what to do.
 
 | Check | Command | Config | What it checks |
 |---|---|---|---|
@@ -45,6 +45,10 @@ Three checks share the rules, while [ticket 31](../../.scratch/yogi-timer/issues
 | `src/architecture.test.js` | `npm test` | | 2, 4, 7, every feature has an `index.js` (5), 5 and 6 in CSS (`@import`), and the order of the features in `main.js` (the cascade, below) |
 
 The test still holds its own checks of 5, 6 and 9 in JS, as `it.skip`, each with a comment naming the tool that covers it. Rules 1, 3 and 8 are otherwise judgement: apply them when you add or move code. Files the system leaves, whose names start with a dot (`.DS_Store`), are not checked.
+
+## The dependency map
+
+`npm run health:map` (in `tools/code_health/`) writes, from the imports as they are, [dependencies.md](dependencies.md): which feature uses which and what each file imports, in words. It also draws the map, by feature and by file, in `dist/code_health/index.html` (it needs Graphviz, `brew install graphviz`). The Pages workflow publishes the drawing at `…/yogi/code_health/`, out of the app's precache. `npm test` fails when `dependencies.md` no longer matches the imports: run `npm run health:map` and commit it with the change.
 
 ## Adding code
 

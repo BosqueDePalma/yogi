@@ -16,7 +16,7 @@ Blocks: None
   - The imports test is split in two. Its JS half is skipped; its CSS half (`@import`) stays, since neither tool reads CSS.
   - Skipped: imports in JS (5, 6), `shared` free of features (9), no cycles (9).
   - Kept: the folders (2, 4, only partly covered), `snake_case` (7), every feature has an `index.js` (5), the order of `main.js`.
-- **Scripts:** `npm run lint` (ESLint), `npm run deps` (dependency-cruiser), `npm run check` (all three). `npm test` stays Vitest only.
+- **Scripts:** `npm run lint` (ESLint), `npm run deps` (dependency-cruiser), `npm run health` (all three; was `check`). `npm test` stays Vitest only.
 - **CI: only `pages.yml`, on `main`.** It runs lint, deps and test as separate steps before the build, so the log says which one failed.
 - **The comparison runs in a throwaway copy** in the scratchpad, never in the repo: one planted violation per case, every tool run on each, and a table of who catches what, plus their messages, their time and the size of their config.
 - `docs/agents/architecture.md` says which tool checks which rule.
@@ -87,3 +87,13 @@ The lock file went from 460 packages to 599.
 **Notes on each:**
 - **boundaries v7:** its `entry-point` rule is deprecated; everything goes in `boundaries/dependencies`. A source pattern like `../**` can't tell relative imports from the alias (micromatch drops a leading `./`), so the policies say "anything but `@features/**`". It warns if an element pattern is a file, so `main.js` is a file descriptor.
 - **dependency-cruiser:** without TypeScript installed it can't read `jsconfig.json`'s paths properly (it warns, and types each alias import as "undetermined"). `scope: "folder"` turns its cycle check into one between features.
+
+### 2026-11-29: the dependency map
+
+Decided in the same grilling session, after seeing dependency-cruiser's graph:
+
+- **`tools/code_health/`** holds what checks the code's health and isn't the app: `write_map.js` (`npm run health:map`), the words in `dependency_map.js` (with its test), and the drawing's view in `map_config.js`. `npm run check` is now `npm run health`.
+- **The words are kept in git,** in `docs/agents/dependencies.md`, written from dependency-cruiser's JSON: which feature uses which, and what each file imports and who imports it. `npm test` fails when they no longer match the imports.
+- **The drawing isn't kept:** `npm run health:map` writes it to `dist/code_health/index.html` (by feature, then by file with a file's arrows lit on hover, and the words). It needs Graphviz. The Pages workflow installs it and runs the map after the build, so it's published at `…/yogi/code_health/`. The repo is public, so this shows nothing new.
+- **The app never downloads it:** `code_health/**` is out of the service worker's precache, and out of its navigation fallback, so opening the map on a phone with the app installed reaches the server instead of the app.
+- Readability: left to right (`rankdir: LR`), a colour per feature, blue arrows between features (always into an `index.js`) and grey ones inside, no `main.js`, tests or CSS.
