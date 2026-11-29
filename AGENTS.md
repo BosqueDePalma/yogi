@@ -17,3 +17,12 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 ### Architecture
 
 `src/` is folders by feature, each with a public API (`index.js`) imported as `@features/<name>`. Read `docs/agents/architecture.md` before adding or moving code; `src/architecture.test.js` checks the rules.
+
+## Tests
+
+- In `expect`, compare against a complete object or array literal (`toEqual({ ... })`) that shows the expected values as they are: names, hex codes, percentages, sizes.
+- Don't build the expected value with code (`slice`, `map`, `every`, `filter`, shared constants). Whoever reads the test should see the result without running anything.
+
+## Code
+
+- Avoid flag arguments: functions that take a boolean that changes what they do (`build_csv(images, true)`). At the call site, you can't tell what `true` means. Write two functions with their own names and let the caller pick one. If they share code, they can call an internal function that takes the actual data, not a boolean.
