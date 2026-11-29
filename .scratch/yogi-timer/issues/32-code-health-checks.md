@@ -46,7 +46,7 @@ Blocks: None
 - [ ] The Pages workflow fails on a high vulnerability in a runtime dependency, uses actions on Node.js 24, and runs on Thursdays without deploying.
 - [x] The code_health page shows Dependencies: outdated and audit.
 - [x] `noticeFor` and `formatNotices` have literal tests: failed, passed, last run 9 days old, no runs.
-- [ ] The launchd agent, once installed, logs a check and shows the dialog on a simulated failure; `npm run health:notices` lists it.
+- [x] The launchd agent, once installed, logs a check and shows the dialog on a simulated failure; `npm run health:notices` lists it.
 - [x] `docs/agents/architecture.md` covers the new checks and the 60 days.
 
 ## Comments
@@ -71,3 +71,8 @@ Asked: code health should run while we work, without a manual trigger. Decided i
 - **Each Claude Code session** opens with `npm run health:status` (a SessionStart hook in `.claude/settings.json`, 0.15 s, local only): the last weekly check, whether the Mac stopped checking, what npm said, and whether the agent is installed. `AGENTS.md` says to tell the user first. `healthStatus` has literal tests. The hook can only fire in a new session.
 - **The agent isn't installed by `npm install`:** the status line reminds each session until it is, and the install runs only on the user's yes.
 - **The weekly agent also logs npm's counts** (behind, vulnerable in what ships, with the build tools). In launchd its `PATH` starts with the Node binary's folder, where npm lives (asdf's shims aren't on launchd's `PATH`). Tried in a scratch `HOME`: `"dependencies":{"behind":3,"shipped":0,"all":4}`.
+
+### 2026-11-29: the agent installed
+
+Installed on the user's Mac with `npm run health:notice-install` (the plist passes `plutil -lint`; launchd loaded it), and run once with `launchctl kickstart`. With the real `gh`, before any Thursday run, it logged `missing` ("No weekly run at all"), npm's counts (3 behind, 0 in what ships, 4 with the build tools, at 17:41 CST), nothing in `notice_agent.err.log`, and opened the dialog with only "Close". `npm run health:status` and `npm run health:notices` show the same entry.
+
