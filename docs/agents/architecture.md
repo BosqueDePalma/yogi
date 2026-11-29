@@ -47,7 +47,7 @@ Nothing checks `export *` in an `index.js` (rule 5): watch for it in review. Rul
 
 ## The dependency map
 
-`npm run health:map` (in `tools/code_health/`) writes, from the imports as they are, [dependencies.md](dependencies.md): which feature uses which and what each file imports, in words. It also draws the map, by feature and by file, in `dist/code_health/index.html` (it needs Graphviz, `brew install graphviz`). The Pages workflow publishes the drawing at `…/yogi/code_health/`, out of the app's precache. `npm test` fails when `dependencies.md` no longer matches the imports: run `npm run health:map` and commit it with the change.
+`npm run health:map` (in `tools/code_health/`) writes, from the imports as they are, [dependencies.md](dependencies.md): which feature uses which and what each file imports, in words. It also draws the map, by feature and by file, in `dist/code_health/index.html` (it needs Graphviz, `brew install graphviz`). The Pages workflow publishes the drawing at `…/yogi/code_health/`, out of the app's precache. Each box links to its code: on GitHub at the commit the map was drawn from when the workflow draws it, to your working copy when you do. `npm test` fails when `dependencies.md` no longer matches the imports: run `npm run health:map` and commit it with the change.
 
 ## Adding code
 

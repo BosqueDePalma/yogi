@@ -115,3 +115,12 @@ Pushed to `main` (`ac7edb7..182502f`, with ticket 30), with the BosqueDePalma ac
 - https://bosquedepalma.github.io/yogi/ answers 200 and its Version line names `182502f`. The service worker (scope `/yogi/`) caches 12 files, none under `code_health/`.
 - https://bosquedepalma.github.io/yogi/code_health/ answers 200 and shows the map, with `install_guide` and `theme` as islands, also from a page the service worker controls, so the navigation fallback lets it through. Hovering a file lights its arrows. No console errors.
 - GitHub warns that `actions/checkout@v4`, `actions/setup-node@v4`, `actions/upload-pages-artifact@v3` and `actions/deploy-pages@v4` target Node.js 20, which is deprecated; they still run, forced onto Node.js 24.
+
+### 2026-11-29: the map's links open the code
+
+On Pages, a box of the map led to a 404 (`…/yogi/code_health/src/features/settings/index.js`): dependency-cruiser links each box to its path under `src/`, relative to the page. Now `npm run health:map` gives it a `--prefix`, from `sourceLinks()` in `tools/code_health/source_links.js`:
+- In the Pages workflow (GitHub Actions sets `GITHUB_SERVER_URL`, `GITHUB_REPOSITORY`, `GITHUB_SHA`), the code on GitHub at the commit the map was drawn from, not `main`, so the code always matches the drawing. A feature (a folder) under `tree/`, a file under `blob/`: GitHub won't open a folder under `blob/`.
+- On your machine, `../../`: the working copy, from `dist/code_health/`.
+- Under the title, "Drawn from commit `<sha>`", linked to the commit; locally, "Drawn from your working copy".
+
+The sentences stay without links, for now. `source_links.test.js` checks both cases. Checked in the browser that `tree/<sha>/src/features/chime` and `blob/<sha>/src/features/settings/index.js` open on GitHub.
