@@ -108,3 +108,10 @@ Decided in the same grilling session, after seeing dependency-cruiser's graph:
 **The skipped tests are deleted,** not kept as `it.skip`: imports in JS, `shared` free of features, and the cycles. Git has them. The imports test now checks only stylesheets (`wrongCssImport`). `npm run health` is `deps`, then `test`.
 
 Still unchecked by anything: `export *` in an `index.js`, and an `import()` with a computed path. `docs/agents/architecture.md` says to watch for the first in review.
+
+### 2026-11-29: published
+
+Pushed to `main` (`ac7edb7..182502f`, with ticket 30), with the BosqueDePalma account. The Pages run passed every step, Graphviz and `npm run health:map` included. Checked live:
+- https://bosquedepalma.github.io/yogi/ answers 200 and its Version line names `182502f`. The service worker (scope `/yogi/`) caches 12 files, none under `code_health/`.
+- https://bosquedepalma.github.io/yogi/code_health/ answers 200 and shows the map, with `install_guide` and `theme` as islands, also from a page the service worker controls, so the navigation fallback lets it through. Hovering a file lights its arrows. No console errors.
+- GitHub warns that `actions/checkout@v4`, `actions/setup-node@v4`, `actions/upload-pages-artifact@v3` and `actions/deploy-pages@v4` target Node.js 20, which is deprecated; they still run, forced onto Node.js 24.

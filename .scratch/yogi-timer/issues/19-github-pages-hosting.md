@@ -23,3 +23,7 @@ Blocks: 20
 - **The URL:** https://bosquedepalma.github.io/yogi/
 - **Saved data on a shared origin:** every Pages site of the account shares `bosquedepalma.github.io`, and so its localStorage. Yogi Timer's keys all start with `yogi-timer.`, so another site there won't clash with them.
 - **Next:** the Teacher opens the URL in Safari and installs it with the guide, the real-iPhone test ([issue 20](20-real-iphone-acceptance-test.md)).
+
+### 2026-11-29, published again
+
+Tickets 30 and 31 went up (`182502f`): the run passed, the Version line names it, and the saved-data keys (`yogi-timer.*`) are unchanged, so the Teacher's History survives the update. Pushing needs the BosqueDePalma account: `gh auth switch --user BosqueDePalma`, push, then switch back. The dependency map is at https://bosquedepalma.github.io/yogi/code_health/ (ticket 31).
