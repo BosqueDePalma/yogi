@@ -9,7 +9,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { cruise, cruiseModules, pageOfFiles, ROOT } from "./cruise.js";
-import { dependenciesHtml } from "./dependencies_report.js";
+import { dependenciesHtml, utcStamp } from "./dependencies_report.js";
 import { describeFeatures, describeFiles, HTML, markdown, roles } from "./dependency_map.js";
 import { npmReport } from "./npm_checks.js";
 import { sourceLinks } from "./source_links.js";
@@ -35,9 +35,10 @@ const markFiles = (dot) =>
 
 // Each box opens its code: on GitHub at this commit when the Pages workflow draws it.
 const links = sourceLinks(process.env);
+const drawnOn = utcStamp(new Date());
 const drawnFrom = links.commit
-  ? `Drawn from commit <a href="${links.commit.url}"><code>${links.commit.short}</code></a>.`
-  : "Drawn from your working copy.";
+  ? `Drawn from commit <a href="${links.commit.url}"><code>${links.commit.short}</code></a> on ${drawnOn}.`
+  : `Drawn from your working copy on ${drawnOn}.`;
 
 const svg = (dot) => execFileSync("dot", ["-Tsvg"], { input: dot, encoding: "utf8" });
 const inline = (text) => text.slice(text.indexOf("<svg"));

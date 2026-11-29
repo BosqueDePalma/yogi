@@ -16,9 +16,14 @@ export const vulnerabilities = (json) =>
     from: via.filter((v) => typeof v === "string"),
   }));
 
-// The report: what's behind, how many vulnerabilities reach the iPhone (`npm audit --omit=dev`),
+// A moment as the page and the summary write it, in UTC (the workflow's clock): "29 Nov 2026, 22:10 UTC".
+export const utcStamp = (date) =>
+  `${new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(date)} UTC`;
+
+// The report: when npm was asked, what's behind, how many vulnerabilities reach the iPhone (`npm audit --omit=dev`),
 // and every vulnerability, build tools included (`npm audit`).
-export const dependencyReport = ({ outdatedJson, auditJson, shippedAuditJson }) => ({
+export const dependencyReport = ({ checkedAt, outdatedJson, auditJson, shippedAuditJson }) => ({
+  checkedAt: utcStamp(checkedAt),
   outdated: outdated(outdatedJson),
   shipped: shippedAuditJson.metadata.vulnerabilities.total,
   vulnerabilities: vulnerabilities(auditJson),
@@ -35,7 +40,7 @@ const summary = ({ outdated, shipped, vulnerabilities }) => ({
 
 export function dependenciesMarkdown(report) {
   const words = summary(report);
-  const lines = ["## Dependencies", "", `**Outdated** (\`npm outdated\`): ${words.outdated}.`];
+  const lines = ["## Dependencies", "", `Asked npm on ${report.checkedAt}.`, "", `**Outdated** (\`npm outdated\`): ${words.outdated}.`];
   if (report.outdated.length) {
     lines.push("", "| Package | Current | Wanted | Latest |", "|---|---|---|---|");
     lines.push(...report.outdated.map(({ name, current, wanted, latest }) => `| ${name} | ${current} | ${wanted} | ${latest} |`));
@@ -54,7 +59,7 @@ const table = (head, rows) =>
 
 export function dependenciesHtml(report) {
   const words = summary(report);
-  const parts = ["<h2>Dependencies</h2>", `<p><b>Outdated</b> (<code>npm outdated</code>): ${words.outdated}.</p>`];
+  const parts = ["<h2>Dependencies</h2>", `<p>Asked npm on ${report.checkedAt}.</p>`, `<p><b>Outdated</b> (<code>npm outdated</code>): ${words.outdated}.</p>`];
   if (report.outdated.length) {
     parts.push(table(["Package", "Current", "Wanted", "Latest"], report.outdated.map(({ name, current, wanted, latest }) => [name, current, wanted, latest].map(escape))));
   }

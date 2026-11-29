@@ -15,6 +15,7 @@ function npmJson(...args) {
 
 export const npmReport = () =>
   dependencyReport({
+    checkedAt: new Date(),
     outdatedJson: npmJson("outdated"),
     auditJson: npmJson("audit"),
     shippedAuditJson: npmJson("audit", "--omit=dev"),
