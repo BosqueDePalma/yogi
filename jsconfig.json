@@ -5,7 +5,7 @@
     "moduleResolution": "Bundler",
     "baseUrl": ".",
     "paths": {
-      "@features/*": ["src/features/*/index.js"]
+      "@features/*": ["src/features/*"]
     }
   },
   "include": ["src", "vite.config.js"]
