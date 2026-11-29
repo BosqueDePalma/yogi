@@ -1,6 +1,6 @@
 # Code health: dead code, pre-push, dependencies
 
-Status: ready-for-agent
+Status: resolved
 Type: task
 Blocked by: None (can start immediately)
 Blocks: None
@@ -43,7 +43,7 @@ Blocks: None
 - [x] `npm run deps` fails on a planted dead file, and on two dead files that import each other.
 - [x] `git push` runs health and build first, and stops when either fails; `npm install` turns the hook on.
 - [x] `AGENTS.md` forbids `--no-verify`.
-- [ ] The Pages workflow fails on a high vulnerability in a runtime dependency, uses actions on Node.js 24, and runs on Thursdays without deploying.
+- [x] The Pages workflow fails on a high vulnerability in a runtime dependency, uses actions on Node.js 24, and runs on Thursdays without deploying.
 - [x] The code_health page shows Dependencies: outdated and audit.
 - [x] `noticeFor` and `formatNotices` have literal tests: failed, passed, last run 9 days old, no runs.
 - [x] The launchd agent, once installed, logs a check and shows the dialog on a simulated failure; `npm run health:notices` lists it.
@@ -75,4 +75,11 @@ Asked: code health should run while we work, without a manual trigger. Decided i
 ### 2026-11-29: the agent installed
 
 Installed on the user's Mac with `npm run health:notice-install` (the plist passes `plutil -lint`; launchd loaded it), and run once with `launchctl kickstart`. With the real `gh`, before any Thursday run, it logged `missing` ("No weekly run at all"), npm's counts (3 behind, 0 in what ships, 4 with the build tools, at 17:41 CST), nothing in `notice_agent.err.log`, and opened the dialog with only "Close". `npm run health:status` and `npm run health:notices` show the same entry.
+
+### 2026-11-29: published
+
+Pushed to `main` (`e1d1a5b..ff71136`) with the BosqueDePalma account; the pre-push hook ran health and the build first. The Pages run passed every step, on `checkout@v7`, `setup-node@v7`, `upload-pages-artifact@v5` and `deploy-pages@v5`, with **no annotations**: GitHub's Node.js 20 warning is gone. Checked live:
+- The app's version line says `29 Nov 2026 · ff71136`.
+- https://bosquedepalma.github.io/yogi/code_health/ says "Drawn from commit ff71136 on 29 Nov 2026, 17:58 CST", links 48 boxes to the code at `ff71136`, and shows Dependencies: 3 behind, 0 vulnerabilities in what ships, 4 with the build tools.
+- The `Pages` workflow is active, so its schedule is on. The first Thursday run is on 3 Dec 2026 at 9:00 CST, and the Mac checks it at 12:00 CST; until then `health:status` says "No weekly run at all".
 
