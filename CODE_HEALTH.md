@@ -37,6 +37,7 @@ Nothing here depends on remembering to run it.
 | **Folders by feature,** each with a public API (`index.js`), imported as `@features/<name>` | Where code goes; what a feature exposes | Whether a feature is well cut: that's judgement | The rules in [docs/agents/architecture.md](docs/agents/architecture.md) | [30](.scratch/yogi-timer/issues/30-folders-by-feature.md) |
 | **dependency-cruiser** (`npm run deps`) | Reaching into another feature, relative imports between features, `shared` importing a feature, cycles between features, imports that lead nowhere, dead files (unreachable from `main.js`) | CSS imports, `export *` in an `index.js`, a computed `import()`, a `.css` nothing imports | ~26 MB of dev dependencies (with TypeScript), 0.5 s | [31](.scratch/yogi-timer/issues/31-boundary-tools.md), [32](.scratch/yogi-timer/issues/32-code-health-checks.md) |
 | **`src/architecture.test.js`** | What dependency-cruiser doesn't see: CSS imports between features, file and folder names, stray folders, a feature without `index.js`, the order of `main.js` | Anything it can't read with a regex | One test file | [30](.scratch/yogi-timer/issues/30-folders-by-feature.md), [31](.scratch/yogi-timer/issues/31-boundary-tools.md) |
+| **`.editorconfig`:** UTF-8, LF, a final newline, 2 spaces, no trailing spaces | A new editor bringing tabs, CRLF or stray spaces | Anything already written: it applies as you type, and nothing checks the repo against it (Claude doesn't read it either) | One file | — |
 | **Readable tests:** expected values written as literals, no flag arguments | Tests that pass by recomputing the answer; calls you can't read | Nothing on their own: they're rules in [AGENTS.md](AGENTS.md), followed in review | None | — |
 | **The dependency map,** in words ([dependencies.md](docs/agents/dependencies.md)) and drawn (…/yogi/code_health/), each box linked to its code on GitHub | How the features depend on each other, and when that changes; islands and bases | Whether a dependency is a good idea | Graphviz in CI; the words are rewritten on each commit | [31](.scratch/yogi-timer/issues/31-boundary-tools.md) |
 | **Hooks before commit and push** | A red `main`; a stale `dependencies.md` | A push with `--no-verify`, which `AGENTS.md` forbids | ~4 s per push | [32](.scratch/yogi-timer/issues/32-code-health-checks.md) |
@@ -60,6 +61,7 @@ Nothing here depends on remembering to run it.
 - **Ratchets** for types (530 errors on 2026-11-29), a **smoke test in WebKit** (the app in Safari's engine: the CSS order, the service worker, `main.js` mounting the controllers) and **knip** (exports nothing uses). ([33](.scratch/yogi-timer/issues/33-code-health-ratchets.md))
 - **The weight of what ships:** the build's and the precache's size on the code_health page, to see it grow. ([33](.scratch/yogi-timer/issues/33-code-health-ratchets.md))
 - **Accessibility:** inside the WebKit smoke test, once it exists, not as a tool of its own.
+- **A line width of 80 for JS:** maybe good, not yet. 899 JS lines are longer today (2026-11-29); it would come as a ratchet, not a rewrap. ([33](.scratch/yogi-timer/issues/33-code-health-ratchets.md))
 - **A review before each push:** `/code-review` exists; it stays a choice, not a rule. For one developer, making it a rule would be the over-engineering this file warns about.
 - **An app for the notices,** on the Mac and the phone. ([34](.scratch/yogi-timer/issues/34-code-health-app.md))
 
@@ -77,6 +79,7 @@ What the lab has taught so far, which is the point of it:
 - **`npm audit fix` can be a downgrade,** and most findings sit in build tools that never reach the phone. Audit what ships separately. ([32](.scratch/yogi-timer/issues/32-code-health-checks.md))
 - **GitHub switches a public repo's schedule off after 60 days without a push,** and says so only by mail. ([32](.scratch/yogi-timer/issues/32-code-health-checks.md))
 - **launchd doesn't see asdf's shims.** The agent's `PATH` starts with the Node binary's own folder. ([32](.scratch/yogi-timer/issues/32-code-health-checks.md))
+- **A check that fails quietly passes.** The first look at tabs for `.editorconfig` used `grep -P`, which macOS's grep doesn't have; with its errors sent to `/dev/null`, "no tabs" was an error message nobody saw. Make a check fail loudly, or plant a violation first.
 - **What isn't automatic gets forgotten.** Every check here runs on an event (a commit, a push, a Thursday, a session), not on memory.
 
 ## How to take it apart
@@ -85,6 +88,7 @@ Each piece comes off on its own:
 
 | Piece | To remove it |
 |---|---|
+| `.editorconfig` | Delete the file |
 | The launchd agent | `npm run health:notice-uninstall` (the log stays in `~/Library/Logs/yogi-timer/`) |
 | The session status | The `SessionStart` hook in `.claude/settings.json`, and its section in `AGENTS.md` |
 | The hooks | `git config --unset core.hooksPath`, the `prepare` script, and `.githooks/` |

@@ -1,0 +1,17 @@
+# How the editor writes files here: what the repo already does everywhere (CODE_HEALTH.md).
+# Nothing checks it; it keeps a new editor from bringing tabs, CRLF or stray spaces.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 2
+trim_trailing_whitespace = true
+
+# No line width for code yet. 80 for JS may come later, as a ratchet (ticket 33).
+
+# One paragraph per line: Markdown isn't wrapped at a width.
+[*.md]
+max_line_length = off
